@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Мой крутой сайт</title>
+    <!-- Подключаем Tailwind для красоты одной строкой -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2/dist/tailwind.min.css" rel="stylesheet" />
+    <!-- Подключаем скрипт с версионированием (чтобы всегда был свежий) -->
+    <script src="script.js?v=1" defer></script>
+  </head>
+  <body class="bg-gray-900 text-white font-sans antialiased">
+    <main class="min-h-screen flex flex-col justify-center items-center px-4 text-center">
+      <h1 class="text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">
+        Привет, мир!
+      </h1>
+      <p class="text-lg text-gray-400 max-w-md mb-8">
+        Это красивый сайт на GitHub Pages. Скрипт всегда свежий благодаря ?v=1.
+      </p>
+      <button id="my-btn" class="px-6 py-3 rounded-lg bg-indigo-500 hover:bg-indigo-400 transition transform active:scale-95 shadow-lg">
+        Нажми меня
+      </button>
+      <div id="result" class="mt-6 text-indigo-300 font-semibold"></div>
+    </main>
+  </body>
+</html>
