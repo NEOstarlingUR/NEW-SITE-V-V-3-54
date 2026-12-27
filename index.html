@@ -1,59 +1,531 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Мой крутой сайт</title>
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: system-ui, -apple-system, sans-serif;
-        background: #0f172a;
-        color: #f8fafc;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
-      h1 {
-        font-size: 3rem;
-        margin: 0 0 1rem 0;
-        background: linear-gradient(90deg, #6366f1, #0ea5e9);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-      p {
-        color: #94a3b8;
-        max-width: 500px;
-        margin-bottom: 2rem;
-      }
-      button {
-        padding: 1rem 2rem;
-        background: #6366f1;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: transform 0.1s, background 0.2s;
-      }
-      button:hover { background: #4f46e5; }
-      button:active { transform: scale(0.98); }
-      #result {
-        margin-top: 1.5rem;
-        color: #60a5fa;
-        font-weight: 500;
-      }
-    </style>
-    <script src="script.js?v=1" defer></script>
-  </head>
-  <body>
-    <h1>Привет, мир!</h1>
-    <p>Это красивый сайт на GitHub Pages без лишних зависимостей.</p>
-    <button id="my-btn">Нажми меня</button>
-    <div id="result"></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Космо-Кликер — мини-игра</title>
+<style>
+  :root{
+    --bg:#0b0e1a; --panel:#151a2e; --panel2:#1b2140; --line:#2a3160;
+    --text:#e8ecff; --muted:#8f9ac9; --accent:#22d3ee; --accent2:#a78bfa; --gold:#fbbf24; --danger:#f87171;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 15%, #cfe8ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 60%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 80%, #ffd9a0 50%, transparent 51%),
+      radial-gradient(1px 1px at 10% 65%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 45%, #cfe8ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 90%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 8%, #fff 50%, transparent 51%),
+      radial-gradient(circle at 75% 20%, rgba(167,139,250,.12), transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(34,211,238,.10), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:"PT Sans",Arial,Helvetica,sans-serif;
+    min-height:100vh;
+  }
+  /* Дисклеймер */
+  #disclaimer{
+    display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+    background:linear-gradient(90deg,#3b2f0b,#4a3200);
+    border-bottom:1px solid #7a5b00;
+    color:#ffe9a8;font-size:14px;line-height:1.45;
+    padding:10px 14px;text-align:center;
+  }
+  #disclaimer b{color:#ffd34d}
+  #disclaimer .close{
+    background:transparent;border:1px solid #a5862e;color:#ffe9a8;border-radius:8px;
+    padding:3px 10px;cursor:pointer;font-size:13px;
+  }
+  #disclaimer .close:hover{background:#5c4708}
+  header{max-width:1060px;margin:0 auto;padding:18px 16px 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:700;letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .spacer{flex:1}
+  .icon-btn{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;
+    transition:background .2s, transform .1s;
+  }
+  .icon-btn:hover{background:var(--panel2)}
+  .icon-btn:active{transform:scale(.96)}
+  .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  main{max-width:1060px;margin:0 auto;padding:10px 16px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  /* Клик-зона */
+  .click-zone{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  .counter{font-size:34px;font-weight:700;color:var(--gold)}
+  .counter small{font-size:14px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
+  .per-sec{color:var(--muted);font-size:14px}
+  .per-sec b{color:var(--accent)}
+  .planet{
+    width:210px;height:210px;border-radius:50%;border:none;cursor:pointer;position:relative;
+    background:radial-gradient(circle at 32% 30%, #67e8f9 0%, #22d3ee 28%, #3b82f6 60%, #1e3a8a 100%);
+    box-shadow:0 0 40px rgba(34,211,238,.45), inset -14px -14px 30px rgba(0,0,20,.55);
+    transition:transform .08s ease;
+  }
+  .planet:hover{filter:brightness(1.08)}
+  .planet:active{transform:scale(.94)}
+  .planet:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+  .planet .ring{
+    position:absolute;inset:-16px;border-radius:50%;
+    border:2px dashed rgba(167,139,250,.5);animation:spin 14s linear infinite;pointer-events:none;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.planet .ring{animation:none}}
+  .hint{color:var(--muted);font-size:13px}
+  .crit-line{font-size:13px;color:var(--muted)}
+  .crit-line b{color:var(--gold)}
+  /* Всплывающие числа и частицы */
+  .float-num{position:fixed;pointer-events:none;font-weight:700;font-size:20px;color:var(--gold);
+    text-shadow:0 2px 6px rgba(0,0,0,.6);animation:floatUp .9s ease-out forwards;z-index:50}
+  .float-num.crit{color:#ff6b6b;font-size:26px}
+  @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+  .particle{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:49;
+    animation:pFly .8s ease-out forwards}
+  @keyframes pFly{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+  @media(prefers-reduced-motion:reduce){.float-num,.particle{animation-duration:.01s}}
+  /* Панели справа */
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;
+    padding:8px 14px;cursor:pointer;font-size:14px;transition:.2s}
+  .tab.active{color:var(--text);border-color:var(--accent);background:#10304a}
+  .tab:focus-visible{outline:2px solid var(--accent)}
+  .shop-item{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-bottom:10px}
+  .shop-item .info{flex:1;text-align:left}
+  .shop-item .name{font-weight:700}
+  .shop-item .desc{color:var(--muted);font-size:13px;margin-top:2px}
+  .buy{background:linear-gradient(90deg,#0891b2,#2563eb);border:none;color:#fff;border-radius:10px;
+    padding:9px 14px;cursor:pointer;font-weight:700;white-space:nowrap;transition:.2s}
+  .buy:hover:not(:disabled){filter:brightness(1.15)}
+  .buy:disabled{opacity:.45;cursor:not-allowed}
+  .buy:focus-visible{outline:2px solid var(--gold)}
+  .buy small{display:block;font-weight:400;font-size:11px;opacity:.9}
+  .lvl{color:var(--accent2);font-size:12px}
+  .ach{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;margin-bottom:8px;opacity:.45}
+  .ach.done{opacity:1;border-color:var(--gold)}
+  .ach .medal{font-size:20px}
+  .ach .t{font-weight:700;font-size:14px}
+  .ach .d{color:var(--muted);font-size:12px}
+  .stat-row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+  .stat-row span:last-child{color:var(--accent);font-weight:700;text-align:right}
+  .danger-btn{background:transparent;border:1px solid var(--danger);color:var(--danger);border-radius:10px;
+    padding:8px 14px;cursor:pointer;margin-top:12px;font-size:13px}
+  .danger-btn:hover{background:rgba(248,113,113,.1)}
+  /* Тосты */
+  #toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+  .toast{background:#132a4d;border:1px solid var(--accent);color:var(--text);border-radius:12px;
+    padding:10px 16px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:tIn .25s ease-out;max-width:280px}
+  .toast.gold{border-color:var(--gold);color:#ffe9a8}
+  @keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* Модалка настроек */
+  #modal{position:fixed;inset:0;background:rgba(5,8,20,.75);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+  #modal.open{display:flex}
+  .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%}
+  .modal-card h3{margin:0 0 12px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+  footer{max-width:1060px;margin:0 auto;padding:8px 16px 26px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="disclaimer" role="note">
+  <span>⚠️ <b>Дисклеймер:</b> рекомендуем использовать этот сайт <b>с ПК</b> или <b>на телефоне в режиме «Версия для ПК»</b> — он есть в настройках браузера. Так интерфейс и игра работают удобнее всего.</span>
+  <button class="close" id="disc-close" type="button">Понятно</button>
+</div>
+
+<header>
+  <div class="logo">🪐 Космо-Кликер</div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="sound-btn" type="button" title="Звук вкл/выкл">🔊 Звук: вкл</button>
+  <button class="icon-btn" id="settings-btn" type="button">⚙️ Настройки</button>
+</header>
+
+<main>
+  <!-- Левая колонка: клик-зона -->
+  <section class="card click-zone" aria-label="Игровое поле">
+    <div class="counter"><span id="crystals">0</span> кристаллов<small id="total-line">всего добыто: 0</small></div>
+    <div class="per-sec">Пассивный доход: <b id="cps">0</b> /сек</div>
+    <button class="planet" id="planet" type="button" aria-label="Добыть кристалл">
+      <span class="ring"></span>
+    </button>
+    <div class="crit-line">Сила клика: <b id="click-power">1</b> · Шанс крита: <b id="crit-chance">2%</b> (x<span id="crit-mult">2</span>)</div>
+    <div class="hint">Кликай по планете мышкой или жми <b>Пробел</b> на клавиатуре</div>
+  </section>
+
+  <!-- Правая колонка: панели -->
+  <section class="card" aria-label="Панель управления">
+    <div class="tabs">
+      <button class="tab active" data-tab="shop" type="button">🛒 Улучшения</button>
+      <button class="tab" data-tab="ach" type="button">🏆 Достижения</button>
+      <button class="tab" data-tab="stats" type="button">📊 Статистика</button>
+    </div>
+    <div id="tab-shop"></div>
+    <div id="tab-ach" hidden></div>
+    <div id="tab-stats" hidden>
+      <div class="stat-row"><span>Всего кликов</span><span id="st-clicks">0</span></div>
+      <div class="stat-row"><span>Всего кристаллов добыто</span><span id="st-total">0</span></div>
+      <div class="stat-row"><span>Критических кликов</span><span id="st-crits">0</span></div>
+      <div class="stat-row"><span>Куплено улучшений</span><span id="st-upg">0</span></div>
+      <div class="stat-row"><span>Получено достижений</span><span id="st-ach">0</span></div>
+      <div class="stat-row"><span>Время в игре</span><span id="st-time">0 сек</span></div>
+      <div class="stat-row"><span>Последний ежедневный бонус</span><span id="st-bonus">—</span></div>
+      <button class="danger-btn" id="reset-btn" type="button">🗑️ Сбросить прогресс</button>
+    </div>
+  </section>
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-label="Настройки">
+  <div class="modal-card">
+    <h3>⚙️ Настройки</h3>
+    <div class="row"><span>Звуковые эффекты</span>
+      <button class="icon-btn" id="sound-btn2" type="button">Вкл</button></div>
+    <div class="row"><span>Сброс прогресса</span>
+      <button class="danger-btn" id="reset-btn2" type="button" style="margin:0">Сбросить</button></div>
+    <div style="text-align:right;margin-top:12px">
+      <button class="icon-btn" id="modal-close" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<footer>Прогресс сохраняется автоматически в твоём браузере · Сделано на GitHub Pages</footer>
+
+<script>
+(function(){
+"use strict";
+// ---------- Состояние ----------
+var S = {
+  crystals:0, total:0, clicks:0, crits:0, upgBought:0,
+  clickPower:1, autoMiners:0, luck:0, critMult:2, reactor:0,
+  ach:[], lastBonus:0, sound:true, playSec:0
+};
+var KEY = 'cosmo_clicker_save_v1';
+
+// ---------- Улучшения ----------
+var UPGRADES = [
+  {id:'pick',   name:'⛏️ Космо-кирка',   desc:'+1 к силе клика',              base:15,   mult:1.6, lvl:0,
+   apply:function(){ S.clickPower += 1; }},
+  {id:'drone',  name:'🛸 Авто-дрон',      desc:'+1 кристалл в секунду',        base:50,   mult:1.7, lvl:0,
+   apply:function(){ S.autoMiners += 1; }},
+  {id:'luck',   name:'🍀 Удача',          desc:'+2% шанс критического клика',  base:120,  mult:1.8, lvl:0,
+   apply:function(){ S.luck += 2; }},
+  {id:'force',  name:'💥 Мультифорс',     desc:'+1 к множителю крита',         base:300,  mult:2.1, lvl:0,
+   apply:function(){ S.critMult += 1; }},
+  {id:'reactor',name:'⚛️ Реактор',        desc:'+25% к пассивному доходу',     base:800,  mult:2.3, lvl:0,
+   apply:function(){ S.reactor += 1; }},
+  {id:'core',   name:'🌌 Ядро планеты',   desc:'+5 к силе клика и +2 дрона',   base:2500, mult:2.6, lvl:0,
+   apply:function(){ S.clickPower += 5; S.autoMiners += 2; }}
+];
+function upgCost(u){ return Math.floor(u.base * Math.pow(u.mult, u.lvl)); }
+
+// ---------- Достижения ----------
+var ACHIEVEMENTS = [
+  {id:'c10',   medal:'🌟', t:'Первые шаги',       d:'Сделать 10 кликов',            check:function(){return S.clicks>=10;}},
+  {id:'c100',  medal:'🌠', t:'Разогрев',          d:'Сделать 100 кликов',           check:function(){return S.clicks>=100;}},
+  {id:'c1000', medal:'🔥', t:'Мастер клика',      d:'Сделать 1000 кликов',          check:function(){return S.clicks>=1000;}},
+  {id:'k100',  medal:'💎', t:'Богатей',           d:'Добыть 100 кристаллов',        check:function(){return S.total>=100;}},
+  {id:'k10000',medal:'👑', t:'Кристалльный магнат',d:'Добыть 10 000 кристаллов',    check:function(){return S.total>=10000;}},
+  {id:'u5',    medal:'🛒', t:'Шопоголик',         d:'Купить 5 улучшений',           check:function(){return S.upgBought>=5;}},
+  {id:'u15',   medal:'🏬', t:'Инвестор',          d:'Купить 15 улучшений',          check:function(){return S.upgBought>=15;}},
+  {id:'crit25',medal:'🎯', t:'Снайпер',           d:'25 критических кликов',        check:function(){return S.crits>=25;}}
+];
+
+// ---------- Формат чисел ----------
+function fmt(n){
+  n = Math.floor(n);
+  if (n >= 1e9) return (n/1e9).toFixed(1) + ' млрд';
+  if (n >= 1e6) return (n/1e6).toFixed(1) + ' млн';
+  if (n >= 1e4) return (n/1e3).toFixed(1) + 'K';
+  return String(n);
+}
+
+// ---------- Звук ----------
+var actx = null;
+function beep(freq, dur, type, vol){
+  if (!S.sound) return;
+  try{
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = vol || 0.06;
+    o.connect(g); g.connect(actx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+
+// ---------- Тосты ----------
+function toast(text, gold){
+  var box = document.getElementById('toasts');
+  var t = document.createElement('div');
+  t.className = 'toast' + (gold ? ' gold' : '');
+  t.textContent = text;
+  box.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 3500);
+}
+
+// ---------- Эффекты клика ----------
+function effects(x, y, amount, isCrit){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var n = document.createElement('div');
+  n.className = 'float-num' + (isCrit ? ' crit' : '');
+  n.textContent = (isCrit ? 'КРИТ! +' : '+') + fmt(amount);
+  n.style.left = (x - 20) + 'px';
+  n.style.top  = (y - 30) + 'px';
+  document.body.appendChild(n);
+  setTimeout(function(){ n.remove(); }, 950);
+  for (var i = 0; i < 6; i++){
+    var p = document.createElement('span');
+    p.className = 'particle';
+    var colors = ['#22d3ee','#a78bfa','#fbbf24','#67e8f9'];
+    p.style.background = colors[i % colors.length];
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.setProperty('--dx', (Math.random()*120-60) + 'px');
+    p.style.setProperty('--dy', (-40 - Math.random()*80) + 'px');
+    document.body.appendChild(p);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(p), 850);
+  }
+}
+
+// ---------- Клик по планете ----------
+function mine(clientX, clientY){
+  var isCrit = Math.random()*100 < S.luck + 2;
+  var amount = S.clickPower * (isCrit ? S.critMult : 1);
+  S.crystals += amount; S.total += amount; S.clicks++;
+  if (isCrit) S.crits++;
+  var r = document.getElementById('planet').getBoundingClientRect();
+  effects(clientX || r.left + r.width/2, clientY || r.top + r.height/2, amount, isCrit);
+  beep(isCrit ? 880 : 440, 0.08, 'triangle');
+  render();
+  checkAch();
+}
+
+// ---------- Магазин ----------
+function buy(id){
+  var u = UPGRADES.find(function(x){ return x.id === id; });
+  if (!u) return;
+  var cost = upgCost(u);
+  if (S.crystals < cost) { toast('Не хватает кристаллов: нужно ' + fmt(cost)); return; }
+  S.crystals -= cost;
+  u.lvl++;
+  S.upgBought++;
+  u.apply();
+  beep(660, 0.15, 'square', 0.05);
+  toast('Куплено: ' + u.name + ' (ур. ' + u.lvl + ')');
+  render();
+  checkAch();
+  save();
+}
+
+function renderShop(){
+  var box = document.getElementById('tab-shop');
+  box.innerHTML = '';
+  UPGRADES.forEach(function(u){
+    var it = document.createElement('div');
+    it.className = 'shop-item';
+    var info = document.createElement('div'); info.className = 'info';
+    var nm = document.createElement('div'); nm.className = 'name';
+    nm.textContent = u.name + ' ';
+    var lv = document.createElement('span'); lv.className = 'lvl'; lv.textContent = 'ур. ' + u.lvl;
+    nm.appendChild(lv);
+    var ds = document.createElement('div'); ds.className = 'desc'; ds.textContent = u.desc;
+    info.appendChild(nm); info.appendChild(ds);
+    var b = document.createElement('button'); b.className = 'buy'; b.type = 'button';
+    var cost = upgCost(u);
+    b.innerHTML = 'Купить<small></small>';
+    b.querySelector('small').textContent = fmt(cost) + ' кристаллов';
+    b.disabled = S.crystals < cost;
+    b.addEventListener('click', function(){ buy(u.id); });
+    it.appendChild(info); it.appendChild(b);
+    box.appendChild(it);
+  });
+}
+
+// ---------- Достижения ----------
+function checkAch(){
+  ACHIEVEMENTS.forEach(function(a){
+    if (S.ach.indexOf(a.id) === -1 && a.check()){
+      S.ach.push(a.id);
+      toast('🏆 Достижение: ' + a.t, true);
+      beep(990, 0.3, 'sine', 0.07);
+    }
+  });
+  renderAch();
+}
+function renderAch(){
+  var box = document.getElementById('tab-ach');
+  box.innerHTML = '';
+  ACHIEVEMENTS.forEach(function(a){
+    var done = S.ach.indexOf(a.id) !== -1;
+    var d = document.createElement('div');
+    d.className = 'ach' + (done ? ' done' : '');
+    var m = document.createElement('span'); m.className = 'medal'; m.textContent = done ? a.medal : '🔒';
+    var w = document.createElement('div');
+    var t = document.createElement('div'); t.className = 't'; t.textContent = a.t;
+    var dd = document.createElement('div'); dd.className = 'd'; dd.textContent = a.d + (done ? ' — выполнено!' : '');
+    w.appendChild(t); w.appendChild(dd);
+    d.appendChild(m); d.appendChild(w);
+    box.appendChild(d);
+  });
+}
+
+// ---------- Статистика и рендер ----------
+function cps(){ return Math.round(S.autoMiners * (1 + S.reactor*0.25)); }
+function render(){
+  document.getElementById('crystals').textContent = fmt(S.crystals);
+  document.getElementById('total-line').textContent = 'всего добыто: ' + fmt(S.total);
+  document.getElementById('cps').textContent = fmt(cps());
+  document.getElementById('click-power').textContent = fmt(S.clickPower);
+  document.getElementById('crit-chance').textContent = Math.min(100, S.luck + 2) + '%';
+  document.getElementById('crit-mult').textContent = S.critMult;
+  document.getElementById('st-clicks').textContent = fmt(S.clicks);
+  document.getElementById('st-total').textContent = fmt(S.total);
+  document.getElementById('st-crits').textContent = fmt(S.crits);
+  document.getElementById('st-upg').textContent = S.upgBought;
+  document.getElementById('st-ach').textContent = S.ach.length + ' / ' + ACHIEVEMENTS.length;
+  document.getElementById('st-time').textContent = fmt(S.playSec) + ' сек';
+  document.getElementById('st-bonus').textContent = S.lastBonus ? new Date(S.lastBonus).toLocaleString('ru-RU') : '—';
+  renderShop();
+}
+
+// ---------- Сохранение ----------
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    for (var k in d){ if (k in S) S[k] = d[k]; }
+    UPGRADES.forEach(function(u){
+      var saved = (d.levels || {})[u.id];
+      if (typeof saved === 'number') u.lvl = saved;
+      u.applyOnce = true;
+    });
+  }catch(e){}
+}
+function saveLevels(){
+  var lv = {};
+  UPGRADES.forEach(function(u){ lv[u.id] = u.lvl; });
+  try{
+    var d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    d.levels = lv;
+    for (var k in S) d[k] = S[k];
+    localStorage.setItem(KEY, JSON.stringify(d));
+  }catch(e){}
+}
+// расширенный save: состояния улучшений внутри общего объекта
+function saveAll(){
+  try{
+    var lv = {};
+    UPGRADES.forEach(function(u){ lv[u.id] = u.lvl; });
+    var obj = {}; for (var k in S) obj[k] = S[k];
+    obj.levels = lv;
+    localStorage.setItem(KEY, JSON.stringify(obj));
+  }catch(e){}
+}
+
+// ---------- Ежедневный бонус ----------
+function dailyBonus(){
+  if (!S.clicks) return;
+  var now = Date.now();
+  if (now - S.lastBonus > 24*60*60*1000){
+    var amount = 250 + S.autoMiners * 100;
+    S.crystals += amount; S.total += amount;
+    S.lastBonus = now;
+    toast('🎁 Ежедневный бонус: +' + fmt(amount) + ' кристаллов!', true);
+  }
+}
+
+// ---------- Пассивный доход ----------
+setInterval(function(){
+  var inc = cps();
+  if (inc > 0){ S.crystals += inc; S.total += inc; render(); checkAch(); }
+}, 1000);
+setInterval(function(){ S.playSec++; saveAll(); }, 5000);
+
+// ---------- UI: вкладки ----------
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    t.classList.add('active');
+    ['shop','ach','stats'].forEach(function(id){
+      document.getElementById('tab-' + id).hidden = (id !== t.getAttribute('data-tab'));
+    });
+  });
+});
+
+// ---------- UI: события ----------
+var planet = document.getElementById('planet');
+planet.addEventListener('click', function(e){ mine(e.clientX, e.clientY); });
+document.addEventListener('keydown', function(e){
+  if (e.code === 'Space' && !document.getElementById('modal').classList.contains('open')){
+    e.preventDefault(); mine();
+  }
+});
+
+var soundBtn = document.getElementById('sound-btn');
+var soundBtn2 = document.getElementById('sound-btn2');
+function setSound(v){
+  S.sound = v; saveAll();
+  soundBtn.textContent = v ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+  soundBtn2.textContent = v ? 'Вкл' : 'Выкл';
+}
+soundBtn.addEventListener('click', function(){ setSound(!S.sound); });
+soundBtn2.addEventListener('click', function(){ setSound(!S.sound); });
+
+var modal = document.getElementById('modal');
+document.getElementById('settings-btn').addEventListener('click', function(){ modal.classList.add('open'); });
+document.getElementById('modal-close').addEventListener('click', function(){ modal.classList.remove('open'); });
+modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('open'); });
+
+document.getElementById('disc-close').addEventListener('click', function(){
+  document.getElementById('disclaimer').style.display = 'none';
+});
+
+var resetArmed = false;
+function doReset(btn){
+  if (!resetArmed){
+    resetArmed = true;
+    btn.textContent = 'Точно сбросить? Нажми ещё раз';
+    setTimeout(function(){ resetArmed = false; btn.textContent = '🗑️ Сбросить прогресс'; }, 3000);
+    return;
+  }
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+document.getElementById('reset-btn').addEventListener('click', function(){ doReset(this); });
+document.getElementById('reset-btn2').addEventListener('click', function(){ doReset(this); });
+
+// ---------- Старт ----------
+load();
+UPGRADES.forEach(function(u){
+  // применяем купленные уровни один раз при загрузке
+  for (var i = 0; i < u.lvl; i++) u.apply();
+  u.lvl = u.lvl; // уровни уже установлены
+});
+// чтобы эффекты улучшений не задвоились, пересчитаем их с нуля по уровням:
+function recalcFromLevels(){
+  S.clickPower = 1; S.autoMiners = 0; S.luck = 0; S.critMult = 2; S.reactor = 0;
+  UPGRADES.forEach(function(u){ for (var i = 0; i < u.lvl; i++) u.apply(); });
+}
+recalcFromLevels();
+dailyBonus();
+setSound(S.sound);
+render();
+renderAch();
+window.addEventListener('beforeunload', saveAll);
+})();
+</script>
+</body>
 </html>
