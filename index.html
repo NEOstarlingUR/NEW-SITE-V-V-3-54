@@ -3,529 +3,669 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Космо-Кликер — мини-игра</title>
+<title>Космо-Кликер</title>
 <style>
   :root{
-    --bg:#0b0e1a; --panel:#151a2e; --panel2:#1b2140; --line:#2a3160;
-    --text:#e8ecff; --muted:#8f9ac9; --accent:#22d3ee; --accent2:#a78bfa; --gold:#fbbf24; --danger:#f87171;
+    --bg:#0b1020; --panel:#141b33; --panel2:#1b2347; --line:#2a3564;
+    --accent:#6c7bff; --accent2:#22d3ee; --text:#eef2ff; --muted:#9aa6d0;
+    --good:#34d399; --gold:#fbbf24; --bad:#f87171;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0}
   body{
+    font-family:"PT Sans",Arial,sans-serif; color:var(--text); min-height:100vh;
     background:
-      radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 70% 15%, #cfe8ff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 85% 60%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 40% 80%, #ffd9a0 50%, transparent 51%),
-      radial-gradient(1px 1px at 10% 65%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 55% 45%, #cfe8ff 50%, transparent 51%),
-      radial-gradient(1px 1px at 90% 90%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 30% 8%, #fff 50%, transparent 51%),
-      radial-gradient(circle at 75% 20%, rgba(167,139,250,.12), transparent 45%),
-      radial-gradient(circle at 15% 85%, rgba(34,211,238,.10), transparent 45%),
+      radial-gradient(900px 600px at 75% -10%, #1c2554 0%, transparent 60%),
+      radial-gradient(700px 500px at 10% 110%, #14213f 0%, transparent 55%),
       var(--bg);
-    color:var(--text);
-    font-family:"PT Sans",Arial,Helvetica,sans-serif;
-    min-height:100vh;
   }
+  .wrap{max-width:960px;margin:0 auto;padding:16px 16px 60px}
+
   /* Дисклеймер */
   #disclaimer{
-    display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
-    background:linear-gradient(90deg,#3b2f0b,#4a3200);
-    border-bottom:1px solid #7a5b00;
-    color:#ffe9a8;font-size:14px;line-height:1.45;
-    padding:10px 14px;text-align:center;
+    position:sticky;top:0;z-index:50;padding:10px 16px;
+    background:linear-gradient(90deg,#b45309,#ea580c 55%,#b45309);
+    color:#fff;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.4);
   }
-  #disclaimer b{color:#ffd34d}
-  #disclaimer .close{
-    background:transparent;border:1px solid #a5862e;color:#ffe9a8;border-radius:8px;
-    padding:3px 10px;cursor:pointer;font-size:13px;
+  #disclaimer button{
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;
+    padding:4px 14px;border-radius:8px;cursor:pointer;font-size:13px;
   }
-  #disclaimer .close:hover{background:#5c4708}
-  header{max-width:1060px;margin:0 auto;padding:18px 16px 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .logo{font-size:26px;font-weight:700;letter-spacing:.5px;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .spacer{flex:1}
-  .icon-btn{
-    background:var(--panel);border:1px solid var(--line);color:var(--text);
-    border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;
-    transition:background .2s, transform .1s;
+  #disclaimer button:hover{background:rgba(255,255,255,.3)}
+
+  /* Шапка */
+  header{padding:14px 4px 4px;text-align:center}
+  #crystals{font-size:44px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 18px rgba(108,123,255,.55)}
+  #cpsLine{color:var(--muted);font-size:14px;margin-top:2px}
+  .hudRow{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .hudBtn{
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    padding:8px 14px;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s;
   }
-  .icon-btn:hover{background:var(--panel2)}
-  .icon-btn:active{transform:scale(.96)}
-  .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  main{max-width:1060px;margin:0 auto;padding:10px 16px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
-  @media(max-width:820px){main{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-  /* Клик-зона */
-  .click-zone{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-  .counter{font-size:34px;font-weight:700;color:var(--gold)}
-  .counter small{font-size:14px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
-  .per-sec{color:var(--muted);font-size:14px}
-  .per-sec b{color:var(--accent)}
-  .planet{
-    width:210px;height:210px;border-radius:50%;border:none;cursor:pointer;position:relative;
-    background:radial-gradient(circle at 32% 30%, #67e8f9 0%, #22d3ee 28%, #3b82f6 60%, #1e3a8a 100%);
-    box-shadow:0 0 40px rgba(34,211,238,.45), inset -14px -14px 30px rgba(0,0,20,.55);
-    transition:transform .08s ease;
+  .hudBtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .hudBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .hudBtn.giftReady{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(251,191,36,.35)}
+
+  /* Планета */
+  .planetArea{display:flex;flex-direction:column;align-items:center;padding:26px 0 10px;position:relative}
+  .planet-wrap{position:relative}
+  .ring{
+    position:absolute;inset:-26px;border:2px solid rgba(124,161,255,.30);
+    border-radius:50%;transform:rotate(-18deg) scaleY(.42);pointer-events:none;
   }
-  .planet:hover{filter:brightness(1.08)}
-  .planet:active{transform:scale(.94)}
-  .planet:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-  .planet .ring{
-    position:absolute;inset:-16px;border-radius:50%;
-    border:2px dashed rgba(167,139,250,.5);animation:spin 14s linear infinite;pointer-events:none;
+  #planet{
+    width:210px;height:210px;border-radius:50%;border:none;cursor:pointer;
+    font-size:86px;line-height:210px;text-align:center;
+    background:radial-gradient(circle at 35% 30%, #8ab6ff 0%, #4f6ef7 40%, #1e2a78 100%);
+    box-shadow:0 0 40px rgba(90,110,255,.45), inset -18px -20px 40px rgba(0,0,20,.55);
+    transition:transform .08s;
+    position:relative;
   }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @media(prefers-reduced-motion:reduce){.planet .ring{animation:none}}
-  .hint{color:var(--muted);font-size:13px}
-  .crit-line{font-size:13px;color:var(--muted)}
-  .crit-line b{color:var(--gold)}
-  /* Всплывающие числа и частицы */
-  .float-num{position:fixed;pointer-events:none;font-weight:700;font-size:20px;color:var(--gold);
-    text-shadow:0 2px 6px rgba(0,0,0,.6);animation:floatUp .9s ease-out forwards;z-index:50}
-  .float-num.crit{color:#ff6b6b;font-size:26px}
-  @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
-  .particle{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:49;
-    animation:pFly .8s ease-out forwards}
-  @keyframes pFly{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
-  @media(prefers-reduced-motion:reduce){.float-num,.particle{animation-duration:.01s}}
-  /* Панели справа */
-  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-  .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;
-    padding:8px 14px;cursor:pointer;font-size:14px;transition:.2s}
-  .tab.active{color:var(--text);border-color:var(--accent);background:#10304a}
-  .tab:focus-visible{outline:2px solid var(--accent)}
-  .shop-item{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);
-    border-radius:12px;padding:12px;margin-bottom:10px}
-  .shop-item .info{flex:1;text-align:left}
-  .shop-item .name{font-weight:700}
-  .shop-item .desc{color:var(--muted);font-size:13px;margin-top:2px}
-  .buy{background:linear-gradient(90deg,#0891b2,#2563eb);border:none;color:#fff;border-radius:10px;
-    padding:9px 14px;cursor:pointer;font-weight:700;white-space:nowrap;transition:.2s}
-  .buy:hover:not(:disabled){filter:brightness(1.15)}
-  .buy:disabled{opacity:.45;cursor:not-allowed}
-  .buy:focus-visible{outline:2px solid var(--gold)}
-  .buy small{display:block;font-weight:400;font-size:11px;opacity:.9}
-  .lvl{color:var(--accent2);font-size:12px}
-  .ach{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);
-    border-radius:12px;padding:10px 12px;margin-bottom:8px;opacity:.45}
-  .ach.done{opacity:1;border-color:var(--gold)}
-  .ach .medal{font-size:20px}
-  .ach .t{font-weight:700;font-size:14px}
-  .ach .d{color:var(--muted);font-size:12px}
-  .stat-row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
-  .stat-row span:last-child{color:var(--accent);font-weight:700;text-align:right}
-  .danger-btn{background:transparent;border:1px solid var(--danger);color:var(--danger);border-radius:10px;
-    padding:8px 14px;cursor:pointer;margin-top:12px;font-size:13px}
-  .danger-btn:hover{background:rgba(248,113,113,.1)}
-  /* Тосты */
-  #toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
-  .toast{background:#132a4d;border:1px solid var(--accent);color:var(--text);border-radius:12px;
-    padding:10px 16px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:tIn .25s ease-out;max-width:280px}
-  .toast.gold{border-color:var(--gold);color:#ffe9a8}
-  @keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  /* Модалка настроек */
-  #modal{position:fixed;inset:0;background:rgba(5,8,20,.75);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
-  #modal.open{display:flex}
-  .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%}
-  .modal-card h3{margin:0 0 12px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
-  footer{max-width:1060px;margin:0 auto;padding:8px 16px 26px;color:var(--muted);font-size:13px;text-align:center}
+  #planet:hover{transform:scale(1.03)}
+  #planet.pressed{transform:scale(.93)}
+  #hint{color:var(--muted);font-size:13px;margin-top:14px;text-align:center}
+  .pop{
+    position:fixed;z-index:40;pointer-events:none;font-weight:bold;font-size:20px;
+    color:#a5f3fc;text-shadow:0 0 8px rgba(34,211,238,.8);
+    animation:popUp .95s ease-out forwards;
+  }
+  .pop.crit{color:var(--gold);font-size:26px;text-shadow:0 0 10px rgba(251,191,36,.9)}
+  @keyframes popUp{
+    0%{opacity:0;transform:translate(-50%,0) scale(.7)}
+    15%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-14px) scale(1.15)}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-90px) scale(1)}
+  }
+
+  /* Вкладки */
+  nav.tabs{display:flex;gap:6px;justify-content:center;margin:26px 0 16px;flex-wrap:wrap}
+  .tabBtn{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:9px 18px;border-radius:999px;cursor:pointer;font-size:15px;transition:.15s;
+  }
+  .tabBtn:hover{color:var(--text);border-color:var(--accent)}
+  .tabBtn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 14px rgba(108,123,255,.4)}
+  section.panel{display:none}
+  section.panel.visible{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{margin:0 0 12px;font-size:20px}
+  .muted{color:var(--muted)}
+
+  /* Магазин */
+  .shopItem{
+    display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);
+    border-radius:12px;margin-bottom:10px;background:var(--panel2);transition:.15s;
+  }
+  .shopItem:hover{border-color:var(--accent)}
+  .shopItem .ic{font-size:30px;width:44px;text-align:center;flex:none}
+  .shopItem .info{flex:1;min-width:0}
+  .shopItem .nm{font-weight:bold;font-size:16px}
+  .shopItem .ds{color:var(--muted);font-size:13px;margin-top:2px}
+  .lvl{
+    background:rgba(108,123,255,.15);border:1px solid var(--line);color:var(--accent2);
+    border-radius:8px;padding:3px 10px;font-size:13px;flex:none;
+  }
+  .buyBtn{
+    background:var(--accent);border:none;color:#fff;font-weight:bold;
+    padding:9px 16px;border-radius:10px;cursor:pointer;font-size:14px;flex:none;transition:.15s;white-space:nowrap;
+  }
+  .buyBtn:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+  .buyBtn:disabled{background:#333c5e;color:#7a84a8;cursor:not-allowed}
+
+  /* Достижения */
+  .achGrid{display:flex;flex-wrap:wrap;gap:10px}
+  .ach{
+    width:calc(50% - 5px);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;background:var(--panel2);display:flex;gap:10px;align-items:center;
+  }
+  .ach .ic{font-size:26px;filter:grayscale(1);opacity:.4}
+  .ach.done{border-color:var(--gold)}
+  .ach.done .ic{filter:none;opacity:1}
+  .ach .nm{font-weight:bold;font-size:14px}
+  .ach .ds{color:var(--muted);font-size:12px;margin-top:1px}
+  @media (max-width:560px){.ach{width:100%}}
+
+  /* Статистика */
+  .statRow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+  .statRow:last-child{border-bottom:none}
+  .statRow b{color:var(--accent2)}
+
+  /* Рекорды */
+  .tblWrap{overflow-x:auto}
+  table.lead{width:100%;border-collapse:collapse;font-size:15px;min-width:420px}
+  table.lead th{
+    text-align:left;color:var(--muted);font-weight:normal;font-size:13px;
+    padding:8px 10px;border-bottom:1px solid var(--line);
+  }
+  table.lead td{padding:9px 10px;border-bottom:1px solid rgba(42,53,100,.6)}
+  table.lead tr.top1 td{color:var(--gold);font-weight:bold}
+  .rankBadge{
+    display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;
+    border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:13px;
+  }
+  .rankBadge.g{background:rgba(251,191,36,.18);border-color:var(--gold);color:var(--gold)}
+  .rankBadge.s{background:rgba(203,213,225,.15);border-color:#cbd5e1;color:#e2e8f0}
+  .rankBadge.b{background:rgba(205,127,50,.18);border-color:#cd7f32;color:#f0b27a}
+  td.empty, td.note{color:var(--muted);text-align:center;padding:18px}
+
+  /* Тосты и баннеры */
+  #toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px}
+  .toast{
+    background:var(--panel2);border:1px solid var(--accent);border-radius:10px;
+    padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.45);
+    animation:slideIn .3s ease, fadeOut .4s ease 2.6s forwards;max-width:300px;
+  }
+  @keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+  @keyframes fadeOut{to{opacity:0;transform:translateY(8px)}}
+  #updateBanner{
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;
+    background:var(--gold);color:#1a1a1a;font-weight:bold;padding:10px 20px;
+    border-radius:999px;box-shadow:0 6px 24px rgba(251,191,36,.5);font-size:14px;
+  }
+  .hidden{display:none !important}
+
+  /* Модалка имени */
+  .modal{
+    position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.72);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal .card{max-width:380px;width:100%}
+  .modal input{
+    width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+    padding:10px 12px;border-radius:10px;font-size:16px;margin:10px 0 14px;outline:none;
+  }
+  .modal input:focus{border-color:var(--accent)}
+  .modalRow{display:flex;gap:10px}
+  .modalRow button{flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-weight:bold}
+  #nameSave{background:var(--accent);color:#fff}
+  #nameSkip{background:transparent;border:1px solid var(--line) !important;color:var(--muted)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
 </style>
 </head>
 <body>
 
-<div id="disclaimer" role="note">
-  <span>⚠️ <b>Дисклеймер:</b> рекомендуем использовать этот сайт <b>с ПК</b> или <b>на телефоне в режиме «Версия для ПК»</b> — он есть в настройках браузера. Так интерфейс и игра работают удобнее всего.</span>
-  <button class="close" id="disc-close" type="button">Понятно</button>
+<div id="disclaimer">
+  <span>⚠️ Рекомендуем открывать сайт <b>с ПК</b> или на телефоне в режиме <b>«Версия для ПК»</b> (меню браузера) — так играть удобнее.</span>
+  <button id="discOk">Понятно</button>
 </div>
 
-<header>
-  <div class="logo">🪐 Космо-Кликер</div>
-  <div class="spacer"></div>
-  <button class="icon-btn" id="sound-btn" type="button" title="Звук вкл/выкл">🔊 Звук: вкл</button>
-  <button class="icon-btn" id="settings-btn" type="button">⚙️ Настройки</button>
-</header>
-
-<main>
-  <!-- Левая колонка: клик-зона -->
-  <section class="card click-zone" aria-label="Игровое поле">
-    <div class="counter"><span id="crystals">0</span> кристаллов<small id="total-line">всего добыто: 0</small></div>
-    <div class="per-sec">Пассивный доход: <b id="cps">0</b> /сек</div>
-    <button class="planet" id="planet" type="button" aria-label="Добыть кристалл">
-      <span class="ring"></span>
-    </button>
-    <div class="crit-line">Сила клика: <b id="click-power">1</b> · Шанс крита: <b id="crit-chance">2%</b> (x<span id="crit-mult">2</span>)</div>
-    <div class="hint">Кликай по планете мышкой или жми <b>Пробел</b> на клавиатуре</div>
-  </section>
-
-  <!-- Правая колонка: панели -->
-  <section class="card" aria-label="Панель управления">
-    <div class="tabs">
-      <button class="tab active" data-tab="shop" type="button">🛒 Улучшения</button>
-      <button class="tab" data-tab="ach" type="button">🏆 Достижения</button>
-      <button class="tab" data-tab="stats" type="button">📊 Статистика</button>
+<div class="wrap">
+  <header>
+    <div id="crystals">0</div>
+    <div id="cpsLine">0 кристаллов/сек · за клик: +1</div>
+    <div class="hudRow">
+      <button id="giftBtn" class="hudBtn">🎁 Бонус</button>
+      <button id="soundBtn" class="hudBtn">🔊 Звук: вкл</button>
     </div>
-    <div id="tab-shop"></div>
-    <div id="tab-ach" hidden></div>
-    <div id="tab-stats" hidden>
-      <div class="stat-row"><span>Всего кликов</span><span id="st-clicks">0</span></div>
-      <div class="stat-row"><span>Всего кристаллов добыто</span><span id="st-total">0</span></div>
-      <div class="stat-row"><span>Критических кликов</span><span id="st-crits">0</span></div>
-      <div class="stat-row"><span>Куплено улучшений</span><span id="st-upg">0</span></div>
-      <div class="stat-row"><span>Получено достижений</span><span id="st-ach">0</span></div>
-      <div class="stat-row"><span>Время в игре</span><span id="st-time">0 сек</span></div>
-      <div class="stat-row"><span>Последний ежедневный бонус</span><span id="st-bonus">—</span></div>
-      <button class="danger-btn" id="reset-btn" type="button">🗑️ Сбросить прогресс</button>
+  </header>
+
+  <div class="planetArea">
+    <div class="planet-wrap">
+      <div class="ring"></div>
+      <button id="planet" aria-label="Добыть кристаллы"></button>
+    </div>
+    <div id="hint">Кликай по планете (или жми <b>пробел</b>) и добывай кристаллы!</div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tabBtn active" data-tab="shop">🛒 Магазин</button>
+    <button class="tabBtn" data-tab="ach">🏆 Достижения</button>
+    <button class="tabBtn" data-tab="stats">📊 Статистика</button>
+    <button class="tabBtn" data-tab="lead">🥇 Рекорды</button>
+  </nav>
+
+  <section class="panel visible" data-panel="shop">
+    <div class="card">
+      <h2>Магазин улучшений</h2>
+      <div id="shopList"></div>
     </div>
   </section>
-</main>
 
-<div id="toasts" aria-live="polite"></div>
+  <section class="panel" data-panel="ach">
+    <div class="card">
+      <h2>Достижения <span class="muted" id="achCount"></span></h2>
+      <div class="achGrid" id="achGrid"></div>
+    </div>
+  </section>
 
-<div id="modal" role="dialog" aria-modal="true" aria-label="Настройки">
-  <div class="modal-card">
-    <h3>⚙️ Настройки</h3>
-    <div class="row"><span>Звуковые эффекты</span>
-      <button class="icon-btn" id="sound-btn2" type="button">Вкл</button></div>
-    <div class="row"><span>Сброс прогресса</span>
-      <button class="danger-btn" id="reset-btn2" type="button" style="margin:0">Сбросить</button></div>
-    <div style="text-align:right;margin-top:12px">
-      <button class="icon-btn" id="modal-close" type="button">Закрыть</button>
+  <section class="panel" data-panel="stats">
+    <div class="card">
+      <h2>Статистика</h2>
+      <div class="statRow"><span>Всего заработано</span><b id="stTotal">0</b></div>
+      <div class="statRow"><span>Кликов сделано</span><b id="stClicks">0</b></div>
+      <div class="statRow"><span>Критов получено</span><b id="stCrits">0</b></div>
+      <div class="statRow"><span>Шанс крита</span><b id="stCritCh">2%</b></div>
+      <div class="statRow"><span>Сила крита</span><b id="stCritMult">×2</b></div>
+      <div class="statRow"><span>Доход в секунду</span><b id="stCps">0</b></div>
+      <div class="statRow"><span>Время в игре</span><b id="stTime">0м 0с</b></div>
+      <div class="statRow"><span>Достижений получено</span><b id="stAch">0 / 8</b></div>
+      <div style="margin-top:16px;text-align:right">
+        <button id="resetBtn" class="hudBtn" style="border-color:var(--bad);color:var(--bad)">🗑 Сбросить прогресс</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="lead">
+    <div class="card">
+      <h2>🥇 Твои рекорды — топ-10</h2>
+      <p class="muted" style="margin-top:0;font-size:13px">Каждый раз, когда ты бьёшь личный рекорд (зарабатываешь на 25% больше прошлого), он попадает в таблицу.</p>
+      <div class="tblWrap">
+        <table class="lead">
+          <thead><tr><th>#</th><th>Игрок</th><th>Кристаллы</th><th>Дата</th></tr></thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>Космо-Кликер · сборка v<span id="buildNum">1</span> · сайт сам проверяет обновления раз в 45 секунд</footer>
+</div>
+
+<div id="toasts"></div>
+<div id="updateBanner" class="hidden">🔄 Обновляю страницу до новой версии…</div>
+
+<div id="nameModal" class="modal hidden">
+  <div class="card">
+    <h2>Как тебя зовут?</h2>
+    <p class="muted" style="margin:0;font-size:14px">Имя появится в таблице рекордов.</p>
+    <input id="nameInput" maxlength="16" placeholder="Твоё имя">
+    <div class="modalRow">
+      <button id="nameSave">Сохранить</button>
+      <button id="nameSkip">Играть без имени</button>
     </div>
   </div>
 </div>
 
-<footer>Прогресс сохраняется автоматически в твоём браузере · Сделано на GitHub Pages</footer>
-
 <script>
-(function(){
-"use strict";
-// ---------- Состояние ----------
-var S = {
-  crystals:0, total:0, clicks:0, crits:0, upgBought:0,
-  clickPower:1, autoMiners:0, luck:0, critMult:2, reactor:0,
-  ach:[], lastBonus:0, sound:true, playSec:0
-};
-var KEY = 'cosmo_clicker_save_v1';
+'use strict';
 
-// ---------- Улучшения ----------
-var UPGRADES = [
-  {id:'pick',   name:'⛏️ Космо-кирка',   desc:'+1 к силе клика',              base:15,   mult:1.6, lvl:0,
-   apply:function(){ S.clickPower += 1; }},
-  {id:'drone',  name:'🛸 Авто-дрон',      desc:'+1 кристалл в секунду',        base:50,   mult:1.7, lvl:0,
-   apply:function(){ S.autoMiners += 1; }},
-  {id:'luck',   name:'🍀 Удача',          desc:'+2% шанс критического клика',  base:120,  mult:1.8, lvl:0,
-   apply:function(){ S.luck += 2; }},
-  {id:'force',  name:'💥 Мультифорс',     desc:'+1 к множителю крита',         base:300,  mult:2.1, lvl:0,
-   apply:function(){ S.critMult += 1; }},
-  {id:'reactor',name:'⚛️ Реактор',        desc:'+25% к пассивному доходу',     base:800,  mult:2.3, lvl:0,
-   apply:function(){ S.reactor += 1; }},
-  {id:'core',   name:'🌌 Ядро планеты',   desc:'+5 к силе клика и +2 дрона',   base:2500, mult:2.6, lvl:0,
-   apply:function(){ S.clickPower += 5; S.autoMiners += 2; }}
-];
-function upgCost(u){ return Math.floor(u.base * Math.pow(u.mult, u.lvl)); }
+/* ===== ВЕРСИЯ СБОРКИ =====
+   Меняешь что-то на сайте — увеличь APP_BUILD здесь и "build" в version.json.
+   Тогда у всех открытых страниц сайт сам перезагрузится в течение 45 секунд. */
+const APP_BUILD = 1;
 
-// ---------- Достижения ----------
-var ACHIEVEMENTS = [
-  {id:'c10',   medal:'🌟', t:'Первые шаги',       d:'Сделать 10 кликов',            check:function(){return S.clicks>=10;}},
-  {id:'c100',  medal:'🌠', t:'Разогрев',          d:'Сделать 100 кликов',           check:function(){return S.clicks>=100;}},
-  {id:'c1000', medal:'🔥', t:'Мастер клика',      d:'Сделать 1000 кликов',          check:function(){return S.clicks>=1000;}},
-  {id:'k100',  medal:'💎', t:'Богатей',           d:'Добыть 100 кристаллов',        check:function(){return S.total>=100;}},
-  {id:'k10000',medal:'👑', t:'Кристалльный магнат',d:'Добыть 10 000 кристаллов',    check:function(){return S.total>=10000;}},
-  {id:'u5',    medal:'🛒', t:'Шопоголик',         d:'Купить 5 улучшений',           check:function(){return S.upgBought>=5;}},
-  {id:'u15',   medal:'🏬', t:'Инвестор',          d:'Купить 15 улучшений',          check:function(){return S.upgBought>=15;}},
-  {id:'crit25',medal:'🎯', t:'Снайпер',           d:'25 критических кликов',        check:function(){return S.crits>=25;}}
+const SAVE_KEY = 'cosmo_save_v1';
+const $ = id => document.getElementById(id);
+
+const UP = [
+  {id:'pick',    name:'Космо-кирка',   desc:'+1 кристалл за клик',            base:10,   g:1.6,  icon:'⛏️'},
+  {id:'drone',   name:'Дрон-шахтёр',   desc:'+0.5 кристалла/сек',             base:25,   g:1.7,  icon:'🛸'},
+  {id:'luck',    name:'Удача',         desc:'+1% к шансу крита',              base:50,   g:1.8,  icon:'🍀'},
+  {id:'multi',   name:'Мультифорс',    desc:'+0.5 к силе крита',              base:100,  g:1.9,  icon:'💥'},
+  {id:'reactor', name:'Реактор',       desc:'пассивный доход ×1.5',           base:500,  g:2.2,  icon:'⚛️'},
+  {id:'core',    name:'Ядро планеты',  desc:'сила клика ×2',                  base:1000, g:2.5,  icon:'🌋'}
 ];
 
-// ---------- Формат чисел ----------
-function fmt(n){
-  n = Math.floor(n);
-  if (n >= 1e9) return (n/1e9).toFixed(1) + ' млрд';
-  if (n >= 1e6) return (n/1e6).toFixed(1) + ' млн';
-  if (n >= 1e4) return (n/1e3).toFixed(1) + 'K';
-  return String(n);
-}
+const ACH = [
+  {id:'first',   name:'Первый контакт',  desc:'Сделай первый клик',              test:s=>s.clicks>=1,                 icon:'👋'},
+  {id:'hundred', name:'Сотка',           desc:'100 кликов',                      test:s=>s.clicks>=100,               icon:'💯'},
+  {id:'klik',    name:'Клик-машина',     desc:'1000 кликов',                     test:s=>s.clicks>=1000,              icon:'🦾'},
+  {id:'rich',    name:'Богач',           desc:'Заработай 10 000 кристаллов',     test:s=>s.totalEarned>=10000,        icon:'💰'},
+  {id:'drone',   name:'Дрон-оператор',   desc:'Купи дрона',                      test:s=>s.up.drone>=1,               icon:'🛸'},
+  {id:'ten',     name:'Прокачка',        desc:'Купи 10 улучшений суммарно',      test:s=>Object.values(s.up).reduce((a,b)=>a+b,0)>=10, icon:'🔧'},
+  {id:'crit',    name:'Критический ум',  desc:'Получи 10 критов',                test:s=>s.crits>=10,                 icon:'🧠'},
+  {id:'time',    name:'Часовщик',        desc:'Проведи в игре 5 минут',          test:s=>s.playtime>=300,             icon:'⏰'}
+];
 
-// ---------- Звук ----------
-var actx = null;
-function beep(freq, dur, type, vol){
-  if (!S.sound) return;
-  try{
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    var o = actx.createOscillator(), g = actx.createGain();
-    o.type = type || 'sine'; o.frequency.value = freq;
-    g.gain.value = vol || 0.06;
-    o.connect(g); g.connect(actx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
-    o.stop(actx.currentTime + dur);
-  }catch(e){}
+function defaultState(){
+  return {
+    crystals:0, totalEarned:0, clicks:0, crits:0,
+    up:{pick:0,drone:0,luck:0,multi:0,reactor:0,core:0},
+    ach:[], sound:true, lastDaily:0, playtime:0,
+    lastSave:Date.now(), name:'', records:[]
+  };
 }
+let S = defaultState();
 
-// ---------- Тосты ----------
-function toast(text, gold){
-  var box = document.getElementById('toasts');
-  var t = document.createElement('div');
-  t.className = 'toast' + (gold ? ' gold' : '');
-  t.textContent = text;
-  box.appendChild(t);
-  setTimeout(function(){ t.remove(); }, 3500);
-}
-
-// ---------- Эффекты клика ----------
-function effects(x, y, amount, isCrit){
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var n = document.createElement('div');
-  n.className = 'float-num' + (isCrit ? ' crit' : '');
-  n.textContent = (isCrit ? 'КРИТ! +' : '+') + fmt(amount);
-  n.style.left = (x - 20) + 'px';
-  n.style.top  = (y - 30) + 'px';
-  document.body.appendChild(n);
-  setTimeout(function(){ n.remove(); }, 950);
-  for (var i = 0; i < 6; i++){
-    var p = document.createElement('span');
-    p.className = 'particle';
-    var colors = ['#22d3ee','#a78bfa','#fbbf24','#67e8f9'];
-    p.style.background = colors[i % colors.length];
-    p.style.left = x + 'px'; p.style.top = y + 'px';
-    p.style.setProperty('--dx', (Math.random()*120-60) + 'px');
-    p.style.setProperty('--dy', (-40 - Math.random()*80) + 'px');
-    document.body.appendChild(p);
-    setTimeout(function(el){ return function(){ el.remove(); }; }(p), 850);
-  }
-}
-
-// ---------- Клик по планете ----------
-function mine(clientX, clientY){
-  var isCrit = Math.random()*100 < S.luck + 2;
-  var amount = S.clickPower * (isCrit ? S.critMult : 1);
-  S.crystals += amount; S.total += amount; S.clicks++;
-  if (isCrit) S.crits++;
-  var r = document.getElementById('planet').getBoundingClientRect();
-  effects(clientX || r.left + r.width/2, clientY || r.top + r.height/2, amount, isCrit);
-  beep(isCrit ? 880 : 440, 0.08, 'triangle');
-  render();
-  checkAch();
-}
-
-// ---------- Магазин ----------
-function buy(id){
-  var u = UPGRADES.find(function(x){ return x.id === id; });
-  if (!u) return;
-  var cost = upgCost(u);
-  if (S.crystals < cost) { toast('Не хватает кристаллов: нужно ' + fmt(cost)); return; }
-  S.crystals -= cost;
-  u.lvl++;
-  S.upgBought++;
-  u.apply();
-  beep(660, 0.15, 'square', 0.05);
-  toast('Куплено: ' + u.name + ' (ур. ' + u.lvl + ')');
-  render();
-  checkAch();
-  save();
-}
-
-function renderShop(){
-  var box = document.getElementById('tab-shop');
-  box.innerHTML = '';
-  UPGRADES.forEach(function(u){
-    var it = document.createElement('div');
-    it.className = 'shop-item';
-    var info = document.createElement('div'); info.className = 'info';
-    var nm = document.createElement('div'); nm.className = 'name';
-    nm.textContent = u.name + ' ';
-    var lv = document.createElement('span'); lv.className = 'lvl'; lv.textContent = 'ур. ' + u.lvl;
-    nm.appendChild(lv);
-    var ds = document.createElement('div'); ds.className = 'desc'; ds.textContent = u.desc;
-    info.appendChild(nm); info.appendChild(ds);
-    var b = document.createElement('button'); b.className = 'buy'; b.type = 'button';
-    var cost = upgCost(u);
-    b.innerHTML = 'Купить<small></small>';
-    b.querySelector('small').textContent = fmt(cost) + ' кристаллов';
-    b.disabled = S.crystals < cost;
-    b.addEventListener('click', function(){ buy(u.id); });
-    it.appendChild(info); it.appendChild(b);
-    box.appendChild(it);
-  });
-}
-
-// ---------- Достижения ----------
-function checkAch(){
-  ACHIEVEMENTS.forEach(function(a){
-    if (S.ach.indexOf(a.id) === -1 && a.check()){
-      S.ach.push(a.id);
-      toast('🏆 Достижение: ' + a.t, true);
-      beep(990, 0.3, 'sine', 0.07);
-    }
-  });
-  renderAch();
-}
-function renderAch(){
-  var box = document.getElementById('tab-ach');
-  box.innerHTML = '';
-  ACHIEVEMENTS.forEach(function(a){
-    var done = S.ach.indexOf(a.id) !== -1;
-    var d = document.createElement('div');
-    d.className = 'ach' + (done ? ' done' : '');
-    var m = document.createElement('span'); m.className = 'medal'; m.textContent = done ? a.medal : '🔒';
-    var w = document.createElement('div');
-    var t = document.createElement('div'); t.className = 't'; t.textContent = a.t;
-    var dd = document.createElement('div'); dd.className = 'd'; dd.textContent = a.d + (done ? ' — выполнено!' : '');
-    w.appendChild(t); w.appendChild(dd);
-    d.appendChild(m); d.appendChild(w);
-    box.appendChild(d);
-  });
-}
-
-// ---------- Статистика и рендер ----------
-function cps(){ return Math.round(S.autoMiners * (1 + S.reactor*0.25)); }
-function render(){
-  document.getElementById('crystals').textContent = fmt(S.crystals);
-  document.getElementById('total-line').textContent = 'всего добыто: ' + fmt(S.total);
-  document.getElementById('cps').textContent = fmt(cps());
-  document.getElementById('click-power').textContent = fmt(S.clickPower);
-  document.getElementById('crit-chance').textContent = Math.min(100, S.luck + 2) + '%';
-  document.getElementById('crit-mult').textContent = S.critMult;
-  document.getElementById('st-clicks').textContent = fmt(S.clicks);
-  document.getElementById('st-total').textContent = fmt(S.total);
-  document.getElementById('st-crits').textContent = fmt(S.crits);
-  document.getElementById('st-upg').textContent = S.upgBought;
-  document.getElementById('st-ach').textContent = S.ach.length + ' / ' + ACHIEVEMENTS.length;
-  document.getElementById('st-time').textContent = fmt(S.playSec) + ' сек';
-  document.getElementById('st-bonus').textContent = S.lastBonus ? new Date(S.lastBonus).toLocaleString('ru-RU') : '—';
-  renderShop();
-}
-
-// ---------- Сохранение ----------
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{
-    var raw = localStorage.getItem(KEY);
-    if (!raw) return;
-    var d = JSON.parse(raw);
-    for (var k in d){ if (k in S) S[k] = d[k]; }
-    UPGRADES.forEach(function(u){
-      var saved = (d.levels || {})[u.id];
-      if (typeof saved === 'number') u.lvl = saved;
-      u.applyOnce = true;
-    });
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      S = Object.assign(defaultState(), d);
+      S.up = Object.assign(defaultState().up, d.up || {});
+      S.records = Array.isArray(d.records) ? d.records : [];
+    }
   }catch(e){}
 }
-function saveLevels(){
-  var lv = {};
-  UPGRADES.forEach(function(u){ lv[u.id] = u.lvl; });
-  try{
-    var d = JSON.parse(localStorage.getItem(KEY) || '{}');
-    d.levels = lv;
-    for (var k in S) d[k] = S[k];
-    localStorage.setItem(KEY, JSON.stringify(d));
-  }catch(e){}
-}
-// расширенный save: состояния улучшений внутри общего объекта
-function saveAll(){
-  try{
-    var lv = {};
-    UPGRADES.forEach(function(u){ lv[u.id] = u.lvl; });
-    var obj = {}; for (var k in S) obj[k] = S[k];
-    obj.levels = lv;
-    localStorage.setItem(KEY, JSON.stringify(obj));
-  }catch(e){}
+function save(){
+  S.lastSave = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
 }
 
-// ---------- Ежедневный бонус ----------
-function dailyBonus(){
-  if (!S.clicks) return;
-  var now = Date.now();
-  if (now - S.lastBonus > 24*60*60*1000){
-    var amount = 250 + S.autoMiners * 100;
-    S.crystals += amount; S.total += amount;
-    S.lastBonus = now;
-    toast('🎁 Ежедневный бонус: +' + fmt(amount) + ' кристаллов!', true);
+/* Формулы */
+function clickPower(){ return (1 + S.up.pick) * Math.pow(2, S.up.core); }
+function critChance(){ return Math.min(0.5, 0.02 + S.up.luck * 0.01); }
+function critMult(){ return 2 + S.up.multi * 0.5; }
+function cps(){ return S.up.drone * 0.5 * Math.pow(1.5, S.up.reactor); }
+function cost(u){ return Math.round(u.base * Math.pow(u.g, S.up[u.id])); }
+
+function fmt(n){
+  if(n >= 1e9) return (n/1e9).toFixed(1) + 'B';
+  if(n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if(n >= 1e4) return (n/1e3).toFixed(1) + 'K';
+  return String(Math.floor(n));
+}
+function fmtTime(sec){
+  sec = Math.floor(sec);
+  if(sec >= 3600) return Math.floor(sec/3600) + 'ч ' + Math.floor((sec%3600)/60) + 'м';
+  return Math.floor(sec/60) + 'м ' + (sec%60) + 'с';
+}
+
+/* Звук */
+let AC = null;
+function beep(freq, dur, type, vol){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = vol || 0.04;
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + (dur || 0.1));
+  }catch(e){}
+}
+function sfx(kind){
+  if(kind==='click') beep(520, 0.06, 'triangle', 0.05);
+  if(kind==='crit'){ beep(880,0.15,'square',0.05); setTimeout(()=>beep(1320,0.18,'square',0.05), 90); }
+  if(kind==='buy'){ beep(660,0.08); setTimeout(()=>beep(880,0.12), 80); }
+  if(kind==='ach'){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.15,'sine',0.05), i*90)); }
+  if(kind==='gift'){ [784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,0.12), i*80)); }
+}
+
+/* Тосты */
+function toast(text){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = text;
+  $('toasts').appendChild(t);
+  setTimeout(()=>t.remove(), 3200);
+}
+
+/* Клик и частицы */
+function planetAnim(){
+  const p = $('planet');
+  p.classList.add('pressed');
+  setTimeout(()=>p.classList.remove('pressed'), 90);
+}
+function spawnPop(x, y, text, crit){
+  const s = document.createElement('span');
+  s.className = 'pop' + (crit ? ' crit' : '');
+  s.textContent = text;
+  s.style.left = x + 'px'; s.style.top = y + 'px';
+  s.style.setProperty('--dx', (Math.random()*60 - 30) + 'px');
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(), 1000);
+}
+function doClick(x, y){
+  let gain = clickPower();
+  const crit = Math.random() < critChance();
+  if(crit){ gain *= critMult(); S.crits++; }
+  S.crystals += gain; S.totalEarned += gain; S.clicks++;
+  spawnPop(x, y, (crit ? 'КРИТ! +' : '+') + fmt(gain), crit);
+  sfx(crit ? 'crit' : 'click');
+  checkAch(); updateHUD();
+}
+$('planet').addEventListener('click', e => {
+  planetAnim();
+  doClick(e.clientX || window.innerWidth/2, e.clientY || window.innerHeight/2);
+});
+document.addEventListener('keydown', e => {
+  if(e.code === 'Space' && !e.repeat){
+    e.preventDefault();
+    const r = $('planet').getBoundingClientRect();
+    planetAnim();
+    doClick(r.x + r.width/2, r.y + r.height*0.4);
+  }
+});
+
+/* Магазин */
+function renderShop(){
+  const list = $('shopList');
+  list.innerHTML = '';
+  UP.forEach(u => {
+    const row = document.createElement('div');
+    row.className = 'shopItem';
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = u.icon;
+    const info = document.createElement('div'); info.className = 'info';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.name;
+    const ds = document.createElement('div'); ds.className = 'ds'; ds.textContent = u.desc;
+    info.appendChild(nm); info.appendChild(ds);
+    const lvl = document.createElement('div'); lvl.className = 'lvl'; lvl.textContent = 'ур. ' + S.up[u.id];
+    const btn = document.createElement('button'); btn.className = 'buyBtn'; btn.dataset.id = u.id;
+    btn.textContent = 'Купить · ' + fmt(cost(u));
+    btn.addEventListener('click', ()=>buy(u.id));
+    row.appendChild(ic); row.appendChild(info); row.appendChild(lvl); row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+function buy(id){
+  const u = UP.find(x => x.id === id);
+  const c = cost(u);
+  if(S.crystals < c){ toast('Не хватает кристаллов: нужно ' + fmt(c)); return; }
+  S.crystals -= c; S.up[id]++;
+  sfx('buy'); renderShop(); updateHUD(); checkAch(); save();
+}
+
+/* Достижения */
+function checkAch(){
+  ACH.forEach(a => {
+    if(!S.ach.includes(a.id) && a.test(S)){
+      S.ach.push(a.id);
+      sfx('ach');
+      toast('🏆 Достижение: ' + a.name + ' ' + a.icon);
+      renderAch();
+    }
+  });
+}
+function renderAch(){
+  const g = $('achGrid'); g.innerHTML = '';
+  ACH.forEach(a => {
+    const done = S.ach.includes(a.id);
+    const el = document.createElement('div');
+    el.className = 'ach' + (done ? ' done' : '');
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = a.icon;
+    const box = document.createElement('div');
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = a.name;
+    const ds = document.createElement('div'); ds.className = 'ds'; ds.textContent = a.desc;
+    box.appendChild(nm); box.appendChild(ds);
+    el.appendChild(ic); el.appendChild(box);
+    g.appendChild(el);
+  });
+  $('achCount').textContent = '(' + S.ach.length + '/' + ACH.length + ')';
+}
+
+/* Рекорды */
+function checkRecord(){
+  const best = S.records.length ? S.records[0].c : 0;
+  if(S.totalEarned >= Math.max(10, best * 1.25)){
+    S.records.unshift({name: S.name || 'Гость', c: Math.floor(S.totalEarned), t: Date.now()});
+    S.records = S.records.slice(0, 10);
+    renderRecords(); save();
   }
 }
+function renderRecords(){
+  const tb = $('recordsBody');
+  tb.innerHTML = '';
+  if(!S.records.length){
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.className = 'empty'; td.colSpan = 4;
+    td.textContent = 'Пока пусто — добудь первые 10 кристаллов, чтобы попасть в таблицу!';
+    tr.appendChild(td); tb.appendChild(tr);
+    return;
+  }
+  const medals = ['🥇','🥈','🥉'];
+  S.records.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    if(i === 0) tr.className = 'top1';
+    const td1 = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'rankBadge' + (i<3 ? (i===0?' g':i===1?' s':' b') : '');
+    badge.textContent = medals[i] || (i+1);
+    td1.appendChild(badge);
+    const td2 = document.createElement('td'); td2.textContent = r.name;
+    const td3 = document.createElement('td'); td3.textContent = fmt(r.c);
+    const td4 = document.createElement('td');
+    const d = new Date(r.t);
+    td4.textContent = ('0'+d.getDate()).slice(-2) + '.' + ('0'+(d.getMonth()+1)).slice(-2) + ' ' +
+                      ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+    tb.appendChild(tr);
+  });
+}
 
-// ---------- Пассивный доход ----------
-setInterval(function(){
-  var inc = cps();
-  if (inc > 0){ S.crystals += inc; S.total += inc; render(); checkAch(); }
-}, 1000);
-setInterval(function(){ S.playSec++; saveAll(); }, 5000);
+/* Статистика */
+function renderStats(){
+  $('stTotal').textContent = fmt(S.totalEarned);
+  $('stClicks').textContent = fmt(S.clicks);
+  $('stCrits').textContent = fmt(S.crits);
+  $('stCritCh').textContent = Math.round(critChance()*100) + '%';
+  $('stCritMult').textContent = '×' + critMult();
+  $('stCps').textContent = fmt(cps()) + '/сек';
+  $('stTime').textContent = fmtTime(S.playtime);
+  $('stAch').textContent = S.ach.length + ' / ' + ACH.length;
+}
 
-// ---------- UI: вкладки ----------
-document.querySelectorAll('.tab').forEach(function(t){
-  t.addEventListener('click', function(){
-    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
-    t.classList.add('active');
-    ['shop','ach','stats'].forEach(function(id){
-      document.getElementById('tab-' + id).hidden = (id !== t.getAttribute('data-tab'));
-    });
+/* HUD */
+function updateHUD(){
+  $('crystals').textContent = fmt(S.crystals);
+  $('cpsLine').textContent = fmt(cps()) + ' кристаллов/сек · за клик: +' + fmt(clickPower());
+  document.querySelectorAll('.buyBtn').forEach(b => {
+    const u = UP.find(x => x.id === b.dataset.id);
+    if(u) b.disabled = S.crystals < cost(u);
+  });
+  const gb = $('giftBtn');
+  if(canGift()){ gb.classList.add('giftReady'); gb.textContent = '🎁 Забрать бонус!'; }
+  else{
+    gb.classList.remove('giftReady');
+    const left = 24*3600*1000 - (Date.now() - S.lastDaily);
+    const h = Math.floor(left/3600000), m = Math.floor((left%3600000)/60000);
+    gb.textContent = '🎁 Бонус через ' + h + 'ч ' + m + 'м';
+  }
+  if(document.querySelector('section.panel[data-panel="stats"]').classList.contains('visible')) renderStats();
+}
+
+/* Бонус */
+function canGift(){ return Date.now() - S.lastDaily > 24*3600*1000; }
+function takeGift(){
+  if(!canGift()){ toast('Бонус уже забран — приходи завтра!'); return; }
+  S.lastDaily = Date.now();
+  const g = Math.max(150, Math.floor(cps() * 300));
+  S.crystals += g; S.totalEarned += g;
+  sfx('gift');
+  toast('🎁 Ежедневный бонус: +' + fmt(g) + ' кристаллов!');
+  updateHUD(); save();
+}
+$('giftBtn').addEventListener('click', takeGift);
+
+/* Звук вкл/выкл */
+$('soundBtn').addEventListener('click', () => {
+  S.sound = !S.sound;
+  $('soundBtn').textContent = S.sound ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+  save();
+});
+
+/* Сброс */
+$('resetBtn').addEventListener('click', () => {
+  if(!confirm('Точно сбросить весь прогресс?')) return;
+  if(!confirm('Точно-точно? Прогресс и рекорды удалятся навсегда!')) return;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  S = defaultState(); S.lastSave = Date.now();
+  renderShop(); renderAch(); renderStats(); renderRecords(); updateHUD();
+  toast('Прогресс сброшен');
+});
+
+/* Вкладки */
+document.querySelectorAll('.tabBtn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabBtn').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('section.panel').forEach(x => x.classList.remove('visible'));
+    b.classList.add('active');
+    document.querySelector('section.panel[data-panel="' + b.dataset.tab + '"]').classList.add('visible');
+    if(b.dataset.tab === 'stats') renderStats();
+    if(b.dataset.tab === 'lead') renderRecords();
   });
 });
 
-// ---------- UI: события ----------
-var planet = document.getElementById('planet');
-planet.addEventListener('click', function(e){ mine(e.clientX, e.clientY); });
-document.addEventListener('keydown', function(e){
-  if (e.code === 'Space' && !document.getElementById('modal').classList.contains('open')){
-    e.preventDefault(); mine();
-  }
+/* Дисклеймер */
+if(sessionStorage.getItem('discOk')) $('disclaimer').classList.add('hidden');
+$('discOk').addEventListener('click', () => {
+  sessionStorage.setItem('discOk', '1');
+  $('disclaimer').classList.add('hidden');
 });
 
-var soundBtn = document.getElementById('sound-btn');
-var soundBtn2 = document.getElementById('sound-btn2');
-function setSound(v){
-  S.sound = v; saveAll();
-  soundBtn.textContent = v ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
-  soundBtn2.textContent = v ? 'Вкл' : 'Выкл';
+/* Имя игрока */
+function askName(){
+  if(S.name) return;
+  $('nameModal').classList.remove('hidden');
+  $('nameInput').value = '';
+  setTimeout(()=>$('nameInput').focus(), 50);
 }
-soundBtn.addEventListener('click', function(){ setSound(!S.sound); });
-soundBtn2.addEventListener('click', function(){ setSound(!S.sound); });
-
-var modal = document.getElementById('modal');
-document.getElementById('settings-btn').addEventListener('click', function(){ modal.classList.add('open'); });
-document.getElementById('modal-close').addEventListener('click', function(){ modal.classList.remove('open'); });
-modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('open'); });
-
-document.getElementById('disc-close').addEventListener('click', function(){
-  document.getElementById('disclaimer').style.display = 'none';
+$('nameSave').addEventListener('click', () => {
+  const v = $('nameInput').value.trim().slice(0, 16);
+  S.name = v || 'Гость';
+  $('nameModal').classList.add('hidden');
+  save(); toast('Игрок: ' + S.name);
+});
+$('nameSkip').addEventListener('click', () => {
+  S.name = 'Гость';
+  $('nameModal').classList.add('hidden');
+  save();
 });
 
-var resetArmed = false;
-function doReset(btn){
-  if (!resetArmed){
-    resetArmed = true;
-    btn.textContent = 'Точно сбросить? Нажми ещё раз';
-    setTimeout(function(){ resetArmed = false; btn.textContent = '🗑️ Сбросить прогресс'; }, 3000);
-    return;
-  }
-  localStorage.removeItem(KEY);
-  location.reload();
+/* Автообновление сайта */
+async function checkUpdate(){
+  try{
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && d.build && d.build > APP_BUILD){
+      $('updateBanner').classList.remove('hidden');
+      setTimeout(()=>location.reload(), 2500);
+    }
+  }catch(e){}
 }
-document.getElementById('reset-btn').addEventListener('click', function(){ doReset(this); });
-document.getElementById('reset-btn2').addEventListener('click', function(){ doReset(this); });
+setInterval(checkUpdate, 45000);
+setTimeout(checkUpdate, 4000);
 
-// ---------- Старт ----------
+/* Офлайн-доход */
+function applyOffline(){
+  const el = Math.min(8*3600, (Date.now() - (S.lastSave || Date.now())) / 1000);
+  const gain = Math.floor(cps() * el);
+  if(gain > 0){
+    S.crystals += gain; S.totalEarned += gain;
+    setTimeout(()=>toast('Пока тебя не было, дроны добыли ' + fmt(gain) + ' кристаллов 🛸'), 600);
+  }
+}
+
+/* Основной цикл */
+let tick = 0;
+setInterval(() => {
+  const g = cps();
+  if(g > 0){ S.crystals += g/10; S.totalEarned += g/10; }
+  S.playtime += 0.1;
+  tick++;
+  if(tick % 100 === 0){ checkRecord(); save(); }
+  if(tick % 30 === 0) checkAch();
+  updateHUD();
+}, 100);
+
+window.addEventListener('beforeunload', save);
+
+/* Старт */
 load();
-UPGRADES.forEach(function(u){
-  // применяем купленные уровни один раз при загрузке
-  for (var i = 0; i < u.lvl; i++) u.apply();
-  u.lvl = u.lvl; // уровни уже установлены
-});
-// чтобы эффекты улучшений не задвоились, пересчитаем их с нуля по уровням:
-function recalcFromLevels(){
-  S.clickPower = 1; S.autoMiners = 0; S.luck = 0; S.critMult = 2; S.reactor = 0;
-  UPGRADES.forEach(function(u){ for (var i = 0; i < u.lvl; i++) u.apply(); });
-}
-recalcFromLevels();
-dailyBonus();
-setSound(S.sound);
-render();
-renderAch();
-window.addEventListener('beforeunload', saveAll);
-})();
+applyOffline();
+$('buildNum').textContent = APP_BUILD;
+$('soundBtn').textContent = S.sound ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+renderShop(); renderAch(); renderStats(); renderRecords(); updateHUD();
+askName();
 </script>
 </body>
 </html>
