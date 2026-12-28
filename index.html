@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Космо-Кликер</title>
+<title>Cosmo Clicker</title>
 <style>
   :root{
     --bg:#0b1020; --panel:#141b33; --panel2:#1b2347; --line:#2a3564;
@@ -21,7 +21,7 @@
   }
   .wrap{max-width:960px;margin:0 auto;padding:16px 16px 60px}
 
-  /* Дисклеймер */
+  /* Disclaimer */
   #disclaimer{
     position:sticky;top:0;z-index:50;padding:10px 16px;
     background:linear-gradient(90deg,#b45309,#ea580c 55%,#b45309);
@@ -34,7 +34,7 @@
   }
   #disclaimer button:hover{background:rgba(255,255,255,.3)}
 
-  /* Шапка */
+  /* Header */
   header{padding:14px 4px 4px;text-align:center}
   #crystals{font-size:44px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 18px rgba(108,123,255,.55)}
   #cpsLine{color:var(--muted);font-size:14px;margin-top:2px}
@@ -47,7 +47,7 @@
   .hudBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
   .hudBtn.giftReady{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(251,191,36,.35)}
 
-  /* Планета */
+  /* Planet */
   .planetArea{display:flex;flex-direction:column;align-items:center;padding:26px 0 10px;position:relative}
   .planet-wrap{position:relative}
   .ring{
@@ -77,7 +77,7 @@
     100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-90px) scale(1)}
   }
 
-  /* Вкладки */
+  /* Tabs */
   nav.tabs{display:flex;gap:6px;justify-content:center;margin:26px 0 16px;flex-wrap:wrap}
   .tabBtn{
     background:transparent;border:1px solid var(--line);color:var(--muted);
@@ -93,7 +93,7 @@
   .card h2{margin:0 0 12px;font-size:20px}
   .muted{color:var(--muted)}
 
-  /* Магазин */
+  /* Shop */
   .shopItem{
     display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);
     border-radius:12px;margin-bottom:10px;background:var(--panel2);transition:.15s;
@@ -114,7 +114,7 @@
   .buyBtn:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
   .buyBtn:disabled{background:#333c5e;color:#7a84a8;cursor:not-allowed}
 
-  /* Достижения */
+  /* Achievements */
   .achGrid{display:flex;flex-wrap:wrap;gap:10px}
   .ach{
     width:calc(50% - 5px);border:1px solid var(--line);border-radius:12px;
@@ -127,12 +127,12 @@
   .ach .ds{color:var(--muted);font-size:12px;margin-top:1px}
   @media (max-width:560px){.ach{width:100%}}
 
-  /* Статистика */
+  /* Stats */
   .statRow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:15px}
   .statRow:last-child{border-bottom:none}
   .statRow b{color:var(--accent2)}
 
-  /* Рекорды */
+  /* Leaderboard */
   .tblWrap{overflow-x:auto}
   table.lead{width:100%;border-collapse:collapse;font-size:15px;min-width:420px}
   table.lead th{
@@ -150,7 +150,7 @@
   .rankBadge.b{background:rgba(205,127,50,.18);border-color:#cd7f32;color:#f0b27a}
   td.empty, td.note{color:var(--muted);text-align:center;padding:18px}
 
-  /* Тосты и баннеры */
+  /* Toasts and banners */
   #toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px}
   .toast{
     background:var(--panel2);border:1px solid var(--accent);border-radius:10px;
@@ -166,7 +166,7 @@
   }
   .hidden{display:none !important}
 
-  /* Модалка имени */
+  /* Name modal */
   .modal{
     position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.72);
     display:flex;align-items:center;justify-content:center;padding:16px;
@@ -192,93 +192,93 @@
 <body>
 
 <div id="disclaimer">
-  <span>⚠️ Рекомендуем открывать сайт <b>с ПК</b> или на телефоне в режиме <b>«Версия для ПК»</b> (меню браузера) — так играть удобнее.</span>
-  <button id="discOk">Понятно</button>
+  <span>⚠️ We recommend opening the site <b>on a PC</b> or on a phone in <b>Desktop mode</b> (browser menu) — it plays better that way.</span>
+  <button id="discOk">Got it</button>
 </div>
 
 <div class="wrap">
   <header>
     <div id="crystals">0</div>
-    <div id="cpsLine">0 кристаллов/сек · за клик: +1</div>
+    <div id="cpsLine">0 crystals/sec · per click: +1</div>
     <div class="hudRow">
-      <button id="giftBtn" class="hudBtn">🎁 Бонус</button>
-      <button id="soundBtn" class="hudBtn">🔊 Звук: вкл</button>
+      <button id="giftBtn" class="hudBtn">🎁 Bonus</button>
+      <button id="soundBtn" class="hudBtn">🔊 Sound: on</button>
     </div>
   </header>
 
   <div class="planetArea">
     <div class="planet-wrap">
       <div class="ring"></div>
-      <button id="planet" aria-label="Добыть кристаллы"></button>
+      <button id="planet" aria-label="Mine crystals"></button>
     </div>
-    <div id="hint">Кликай по планете (или жми <b>пробел</b>) и добывай кристаллы!</div>
+    <div id="hint">Click the planet (or press <b>Space</b>) to mine crystals!</div>
   </div>
 
   <nav class="tabs">
-    <button class="tabBtn active" data-tab="shop">🛒 Магазин</button>
-    <button class="tabBtn" data-tab="ach">🏆 Достижения</button>
-    <button class="tabBtn" data-tab="stats">📊 Статистика</button>
-    <button class="tabBtn" data-tab="lead">🥇 Рекорды</button>
+    <button class="tabBtn active" data-tab="shop">🛒 Shop</button>
+    <button class="tabBtn" data-tab="ach">🏆 Achievements</button>
+    <button class="tabBtn" data-tab="stats">📊 Stats</button>
+    <button class="tabBtn" data-tab="lead">🥇 Records</button>
   </nav>
 
   <section class="panel visible" data-panel="shop">
     <div class="card">
-      <h2>Магазин улучшений</h2>
+      <h2>Upgrade Shop</h2>
       <div id="shopList"></div>
     </div>
   </section>
 
   <section class="panel" data-panel="ach">
     <div class="card">
-      <h2>Достижения <span class="muted" id="achCount"></span></h2>
+      <h2>Achievements <span class="muted" id="achCount"></span></h2>
       <div class="achGrid" id="achGrid"></div>
     </div>
   </section>
 
   <section class="panel" data-panel="stats">
     <div class="card">
-      <h2>Статистика</h2>
-      <div class="statRow"><span>Всего заработано</span><b id="stTotal">0</b></div>
-      <div class="statRow"><span>Кликов сделано</span><b id="stClicks">0</b></div>
-      <div class="statRow"><span>Критов получено</span><b id="stCrits">0</b></div>
-      <div class="statRow"><span>Шанс крита</span><b id="stCritCh">2%</b></div>
-      <div class="statRow"><span>Сила крита</span><b id="stCritMult">×2</b></div>
-      <div class="statRow"><span>Доход в секунду</span><b id="stCps">0</b></div>
-      <div class="statRow"><span>Время в игре</span><b id="stTime">0м 0с</b></div>
-      <div class="statRow"><span>Достижений получено</span><b id="stAch">0 / 8</b></div>
+      <h2>Stats</h2>
+      <div class="statRow"><span>Total earned</span><b id="stTotal">0</b></div>
+      <div class="statRow"><span>Clicks made</span><b id="stClicks">0</b></div>
+      <div class="statRow"><span>Crits landed</span><b id="stCrits">0</b></div>
+      <div class="statRow"><span>Crit chance</span><b id="stCritCh">2%</b></div>
+      <div class="statRow"><span>Crit power</span><b id="stCritMult">×2</b></div>
+      <div class="statRow"><span>Income per second</span><b id="stCps">0</b></div>
+      <div class="statRow"><span>Time in game</span><b id="stTime">0m 0s</b></div>
+      <div class="statRow"><span>Achievements unlocked</span><b id="stAch">0 / 8</b></div>
       <div style="margin-top:16px;text-align:right">
-        <button id="resetBtn" class="hudBtn" style="border-color:var(--bad);color:var(--bad)">🗑 Сбросить прогресс</button>
+        <button id="resetBtn" class="hudBtn" style="border-color:var(--bad);color:var(--bad)">🗑 Reset progress</button>
       </div>
     </div>
   </section>
 
   <section class="panel" data-panel="lead">
     <div class="card">
-      <h2>🥇 Твои рекорды — топ-10</h2>
-      <p class="muted" style="margin-top:0;font-size:13px">Каждый раз, когда ты бьёшь личный рекорд (зарабатываешь на 25% больше прошлого), он попадает в таблицу.</p>
+      <h2>🥇 Your records — top 10</h2>
+      <p class="muted" style="margin-top:0;font-size:13px">Every time you beat your personal best (earn 25% more than last time), it gets added to the table.</p>
       <div class="tblWrap">
         <table class="lead">
-          <thead><tr><th>#</th><th>Игрок</th><th>Кристаллы</th><th>Дата</th></tr></thead>
+          <thead><tr><th>#</th><th>Player</th><th>Crystals</th><th>Date</th></tr></thead>
           <tbody id="recordsBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <footer>Космо-Кликер · сборка v<span id="buildNum">1</span> · сайт сам проверяет обновления раз в 45 секунд</footer>
+  <footer>Cosmo Clicker · build v<span id="buildNum">1</span> · the site checks for updates every 45 seconds</footer>
 </div>
 
 <div id="toasts"></div>
-<div id="updateBanner" class="hidden">🔄 Обновляю страницу до новой версии…</div>
+<div id="updateBanner" class="hidden">🔄 Updating the page to the new version…</div>
 
 <div id="nameModal" class="modal hidden">
   <div class="card">
-    <h2>Как тебя зовут?</h2>
-    <p class="muted" style="margin:0;font-size:14px">Имя появится в таблице рекордов.</p>
-    <input id="nameInput" maxlength="16" placeholder="Твоё имя">
+    <h2>What is your name?</h2>
+    <p class="muted" style="margin:0;font-size:14px">Your name will appear in the records table.</p>
+    <input id="nameInput" maxlength="16" placeholder="Your name">
     <div class="modalRow">
-      <button id="nameSave">Сохранить</button>
-      <button id="nameSkip">Играть без имени</button>
+      <button id="nameSave">Save</button>
+      <button id="nameSkip">Play without a name</button>
     </div>
   </div>
 </div>
@@ -286,32 +286,32 @@
 <script>
 'use strict';
 
-/* ===== ВЕРСИЯ СБОРКИ =====
-   Меняешь что-то на сайте — увеличь APP_BUILD здесь и "build" в version.json.
-   Тогда у всех открытых страниц сайт сам перезагрузится в течение 45 секунд. */
+/* ===== BUILD VERSION =====
+   Whenever you change something on the site, increase APP_BUILD here
+   and "build" in version.json. Then every open page will reload itself within 45 seconds. */
 const APP_BUILD = 1;
 
 const SAVE_KEY = 'cosmo_save_v1';
 const $ = id => document.getElementById(id);
 
 const UP = [
-  {id:'pick',    name:'Космо-кирка',   desc:'+1 кристалл за клик',            base:10,   g:1.6,  icon:'⛏️'},
-  {id:'drone',   name:'Дрон-шахтёр',   desc:'+0.5 кристалла/сек',             base:25,   g:1.7,  icon:'🛸'},
-  {id:'luck',    name:'Удача',         desc:'+1% к шансу крита',              base:50,   g:1.8,  icon:'🍀'},
-  {id:'multi',   name:'Мультифорс',    desc:'+0.5 к силе крита',              base:100,  g:1.9,  icon:'💥'},
-  {id:'reactor', name:'Реактор',       desc:'пассивный доход ×1.5',           base:500,  g:2.2,  icon:'⚛️'},
-  {id:'core',    name:'Ядро планеты',  desc:'сила клика ×2',                  base:1000, g:2.5,  icon:'🌋'}
+  {id:'pick',    name:'Cosmo Pickaxe',   desc:'+1 crystal per click',           base:10,   g:1.6,  icon:'⛏️'},
+  {id:'drone',   name:'Mining Drone',    desc:'+0.5 crystals/sec',              base:25,   g:1.7,  icon:'🛸'},
+  {id:'luck',    name:'Luck',            desc:'+1% crit chance',                base:50,   g:1.8,  icon:'🍀'},
+  {id:'multi',   name:'Multiforce',      desc:'+0.5 crit power',                base:100,  g:1.9,  icon:'💥'},
+  {id:'reactor', name:'Reactor',         desc:'passive income ×1.5',            base:500,  g:2.2,  icon:'⚛️'},
+  {id:'core',    name:'Planet Core',     desc:'click power ×2',                 base:1000, g:2.5,  icon:'🌋'}
 ];
 
 const ACH = [
-  {id:'first',   name:'Первый контакт',  desc:'Сделай первый клик',              test:s=>s.clicks>=1,                 icon:'👋'},
-  {id:'hundred', name:'Сотка',           desc:'100 кликов',                      test:s=>s.clicks>=100,               icon:'💯'},
-  {id:'klik',    name:'Клик-машина',     desc:'1000 кликов',                     test:s=>s.clicks>=1000,              icon:'🦾'},
-  {id:'rich',    name:'Богач',           desc:'Заработай 10 000 кристаллов',     test:s=>s.totalEarned>=10000,        icon:'💰'},
-  {id:'drone',   name:'Дрон-оператор',   desc:'Купи дрона',                      test:s=>s.up.drone>=1,               icon:'🛸'},
-  {id:'ten',     name:'Прокачка',        desc:'Купи 10 улучшений суммарно',      test:s=>Object.values(s.up).reduce((a,b)=>a+b,0)>=10, icon:'🔧'},
-  {id:'crit',    name:'Критический ум',  desc:'Получи 10 критов',                test:s=>s.crits>=10,                 icon:'🧠'},
-  {id:'time',    name:'Часовщик',        desc:'Проведи в игре 5 минут',          test:s=>s.playtime>=300,             icon:'⏰'}
+  {id:'first',   name:'First Contact',    desc:'Make your first click',              test:s=>s.clicks>=1,                 icon:'👋'},
+  {id:'hundred', name:'A Hundred',        desc:'100 clicks',                         test:s=>s.clicks>=100,               icon:'💯'},
+  {id:'klik',    name:'Click Machine',    desc:'1000 clicks',                        test:s=>s.clicks>=1000,              icon:'🦾'},
+  {id:'rich',    name:'Rich Guy',         desc:'Earn 10,000 crystals',               test:s=>s.totalEarned>=10000,        icon:'💰'},
+  {id:'drone',   name:'Drone Operator',   desc:'Buy a drone',                        test:s=>s.up.drone>=1,               icon:'🛸'},
+  {id:'ten',     name:'Upgrader',         desc:'Buy 10 upgrades in total',           test:s=>Object.values(s.up).reduce((a,b)=>a+b,0)>=10, icon:'🔧'},
+  {id:'crit',    name:'Critical Mind',    desc:'Land 10 crits',                      test:s=>s.crits>=10,                 icon:'🧠'},
+  {id:'time',    name:'Clockmaster',      desc:'Spend 5 minutes in the game',        test:s=>s.playtime>=300,             icon:'⏰'}
 ];
 
 function defaultState(){
@@ -340,7 +340,7 @@ function save(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
 }
 
-/* Формулы */
+/* Formulas */
 function clickPower(){ return (1 + S.up.pick) * Math.pow(2, S.up.core); }
 function critChance(){ return Math.min(0.5, 0.02 + S.up.luck * 0.01); }
 function critMult(){ return 2 + S.up.multi * 0.5; }
@@ -355,11 +355,11 @@ function fmt(n){
 }
 function fmtTime(sec){
   sec = Math.floor(sec);
-  if(sec >= 3600) return Math.floor(sec/3600) + 'ч ' + Math.floor((sec%3600)/60) + 'м';
-  return Math.floor(sec/60) + 'м ' + (sec%60) + 'с';
+  if(sec >= 3600) return Math.floor(sec/3600) + 'h ' + Math.floor((sec%3600)/60) + 'm';
+  return Math.floor(sec/60) + 'm ' + (sec%60) + 's';
 }
 
-/* Звук */
+/* Sound */
 let AC = null;
 function beep(freq, dur, type, vol){
   if(!S.sound) return;
@@ -380,7 +380,7 @@ function sfx(kind){
   if(kind==='gift'){ [784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,0.12), i*80)); }
 }
 
-/* Тосты */
+/* Toasts */
 function toast(text){
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = text;
@@ -388,7 +388,7 @@ function toast(text){
   setTimeout(()=>t.remove(), 3200);
 }
 
-/* Клик и частицы */
+/* Click and particles */
 function planetAnim(){
   const p = $('planet');
   p.classList.add('pressed');
@@ -408,7 +408,7 @@ function doClick(x, y){
   const crit = Math.random() < critChance();
   if(crit){ gain *= critMult(); S.crits++; }
   S.crystals += gain; S.totalEarned += gain; S.clicks++;
-  spawnPop(x, y, (crit ? 'КРИТ! +' : '+') + fmt(gain), crit);
+  spawnPop(x, y, (crit ? 'CRIT! +' : '+') + fmt(gain), crit);
   sfx(crit ? 'crit' : 'click');
   checkAch(); updateHUD();
 }
@@ -425,7 +425,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* Магазин */
+/* Shop */
 function renderShop(){
   const list = $('shopList');
   list.innerHTML = '';
@@ -437,9 +437,9 @@ function renderShop(){
     const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.name;
     const ds = document.createElement('div'); ds.className = 'ds'; ds.textContent = u.desc;
     info.appendChild(nm); info.appendChild(ds);
-    const lvl = document.createElement('div'); lvl.className = 'lvl'; lvl.textContent = 'ур. ' + S.up[u.id];
+    const lvl = document.createElement('div'); lvl.className = 'lvl'; lvl.textContent = 'lvl. ' + S.up[u.id];
     const btn = document.createElement('button'); btn.className = 'buyBtn'; btn.dataset.id = u.id;
-    btn.textContent = 'Купить · ' + fmt(cost(u));
+    btn.textContent = 'Buy · ' + fmt(cost(u));
     btn.addEventListener('click', ()=>buy(u.id));
     row.appendChild(ic); row.appendChild(info); row.appendChild(lvl); row.appendChild(btn);
     list.appendChild(row);
@@ -448,18 +448,18 @@ function renderShop(){
 function buy(id){
   const u = UP.find(x => x.id === id);
   const c = cost(u);
-  if(S.crystals < c){ toast('Не хватает кристаллов: нужно ' + fmt(c)); return; }
+  if(S.crystals < c){ toast('Not enough crystals: need ' + fmt(c)); return; }
   S.crystals -= c; S.up[id]++;
   sfx('buy'); renderShop(); updateHUD(); checkAch(); save();
 }
 
-/* Достижения */
+/* Achievements */
 function checkAch(){
   ACH.forEach(a => {
     if(!S.ach.includes(a.id) && a.test(S)){
       S.ach.push(a.id);
       sfx('ach');
-      toast('🏆 Достижение: ' + a.name + ' ' + a.icon);
+      toast('🏆 Achievement: ' + a.name + ' ' + a.icon);
       renderAch();
     }
   });
@@ -481,11 +481,11 @@ function renderAch(){
   $('achCount').textContent = '(' + S.ach.length + '/' + ACH.length + ')';
 }
 
-/* Рекорды */
+/* Records */
 function checkRecord(){
   const best = S.records.length ? S.records[0].c : 0;
   if(S.totalEarned >= Math.max(10, best * 1.25)){
-    S.records.unshift({name: S.name || 'Гость', c: Math.floor(S.totalEarned), t: Date.now()});
+    S.records.unshift({name: S.name || 'Guest', c: Math.floor(S.totalEarned), t: Date.now()});
     S.records = S.records.slice(0, 10);
     renderRecords(); save();
   }
@@ -497,7 +497,7 @@ function renderRecords(){
     const tr = document.createElement('tr');
     const td = document.createElement('td');
     td.className = 'empty'; td.colSpan = 4;
-    td.textContent = 'Пока пусто — добудь первые 10 кристаллов, чтобы попасть в таблицу!';
+    td.textContent = 'Empty so far — mine your first 10 crystals to enter the table!';
     tr.appendChild(td); tb.appendChild(tr);
     return;
   }
@@ -521,14 +521,14 @@ function renderRecords(){
   });
 }
 
-/* Статистика */
+/* Stats */
 function renderStats(){
   $('stTotal').textContent = fmt(S.totalEarned);
   $('stClicks').textContent = fmt(S.clicks);
   $('stCrits').textContent = fmt(S.crits);
   $('stCritCh').textContent = Math.round(critChance()*100) + '%';
   $('stCritMult').textContent = '×' + critMult();
-  $('stCps').textContent = fmt(cps()) + '/сек';
+  $('stCps').textContent = fmt(cps()) + '/sec';
   $('stTime').textContent = fmtTime(S.playtime);
   $('stAch').textContent = S.ach.length + ' / ' + ACH.length;
 }
@@ -536,53 +536,53 @@ function renderStats(){
 /* HUD */
 function updateHUD(){
   $('crystals').textContent = fmt(S.crystals);
-  $('cpsLine').textContent = fmt(cps()) + ' кристаллов/сек · за клик: +' + fmt(clickPower());
+  $('cpsLine').textContent = fmt(cps()) + ' crystals/sec · per click: +' + fmt(clickPower());
   document.querySelectorAll('.buyBtn').forEach(b => {
     const u = UP.find(x => x.id === b.dataset.id);
     if(u) b.disabled = S.crystals < cost(u);
   });
   const gb = $('giftBtn');
-  if(canGift()){ gb.classList.add('giftReady'); gb.textContent = '🎁 Забрать бонус!'; }
+  if(canGift()){ gb.classList.add('giftReady'); gb.textContent = '🎁 Claim bonus!'; }
   else{
     gb.classList.remove('giftReady');
     const left = 24*3600*1000 - (Date.now() - S.lastDaily);
     const h = Math.floor(left/3600000), m = Math.floor((left%3600000)/60000);
-    gb.textContent = '🎁 Бонус через ' + h + 'ч ' + m + 'м';
+    gb.textContent = '🎁 Bonus in ' + h + 'h ' + m + 'm';
   }
   if(document.querySelector('section.panel[data-panel="stats"]').classList.contains('visible')) renderStats();
 }
 
-/* Бонус */
+/* Bonus */
 function canGift(){ return Date.now() - S.lastDaily > 24*3600*1000; }
 function takeGift(){
-  if(!canGift()){ toast('Бонус уже забран — приходи завтра!'); return; }
+  if(!canGift()){ toast('Bonus already claimed — come back tomorrow!'); return; }
   S.lastDaily = Date.now();
   const g = Math.max(150, Math.floor(cps() * 300));
   S.crystals += g; S.totalEarned += g;
   sfx('gift');
-  toast('🎁 Ежедневный бонус: +' + fmt(g) + ' кристаллов!');
+  toast('🎁 Daily bonus: +' + fmt(g) + ' crystals!');
   updateHUD(); save();
 }
 $('giftBtn').addEventListener('click', takeGift);
 
-/* Звук вкл/выкл */
+/* Sound on/off */
 $('soundBtn').addEventListener('click', () => {
   S.sound = !S.sound;
-  $('soundBtn').textContent = S.sound ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+  $('soundBtn').textContent = S.sound ? '🔊 Sound: on' : '🔇 Sound: off';
   save();
 });
 
-/* Сброс */
+/* Reset */
 $('resetBtn').addEventListener('click', () => {
-  if(!confirm('Точно сбросить весь прогресс?')) return;
-  if(!confirm('Точно-точно? Прогресс и рекорды удалятся навсегда!')) return;
+  if(!confirm('Really reset all progress?')) return;
+  if(!confirm('Really-really? Progress and records will be gone forever!')) return;
   try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   S = defaultState(); S.lastSave = Date.now();
   renderShop(); renderAch(); renderStats(); renderRecords(); updateHUD();
-  toast('Прогресс сброшен');
+  toast('Progress reset');
 });
 
-/* Вкладки */
+/* Tabs */
 document.querySelectorAll('.tabBtn').forEach(b => {
   b.addEventListener('click', () => {
     document.querySelectorAll('.tabBtn').forEach(x => x.classList.remove('active'));
@@ -594,14 +594,14 @@ document.querySelectorAll('.tabBtn').forEach(b => {
   });
 });
 
-/* Дисклеймер */
+/* Disclaimer */
 if(sessionStorage.getItem('discOk')) $('disclaimer').classList.add('hidden');
 $('discOk').addEventListener('click', () => {
   sessionStorage.setItem('discOk', '1');
   $('disclaimer').classList.add('hidden');
 });
 
-/* Имя игрока */
+/* Player name */
 function askName(){
   if(S.name) return;
   $('nameModal').classList.remove('hidden');
@@ -610,17 +610,17 @@ function askName(){
 }
 $('nameSave').addEventListener('click', () => {
   const v = $('nameInput').value.trim().slice(0, 16);
-  S.name = v || 'Гость';
+  S.name = v || 'Guest';
   $('nameModal').classList.add('hidden');
-  save(); toast('Игрок: ' + S.name);
+  save(); toast('Player: ' + S.name);
 });
 $('nameSkip').addEventListener('click', () => {
-  S.name = 'Гость';
+  S.name = 'Guest';
   $('nameModal').classList.add('hidden');
   save();
 });
 
-/* Автообновление сайта */
+/* Auto-update */
 async function checkUpdate(){
   try{
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -635,17 +635,17 @@ async function checkUpdate(){
 setInterval(checkUpdate, 45000);
 setTimeout(checkUpdate, 4000);
 
-/* Офлайн-доход */
+/* Offline income */
 function applyOffline(){
   const el = Math.min(8*3600, (Date.now() - (S.lastSave || Date.now())) / 1000);
   const gain = Math.floor(cps() * el);
   if(gain > 0){
     S.crystals += gain; S.totalEarned += gain;
-    setTimeout(()=>toast('Пока тебя не было, дроны добыли ' + fmt(gain) + ' кристаллов 🛸'), 600);
+    setTimeout(()=>toast('While you were away, drones mined ' + fmt(gain) + ' crystals 🛸'), 600);
   }
 }
 
-/* Основной цикл */
+/* Main loop */
 let tick = 0;
 setInterval(() => {
   const g = cps();
@@ -659,11 +659,11 @@ setInterval(() => {
 
 window.addEventListener('beforeunload', save);
 
-/* Старт */
+/* Start */
 load();
 applyOffline();
 $('buildNum').textContent = APP_BUILD;
-$('soundBtn').textContent = S.sound ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+$('soundBtn').textContent = S.sound ? '🔊 Sound: on' : '🔇 Sound: off';
 renderShop(); renderAch(); renderStats(); renderRecords(); updateHUD();
 askName();
 </script>
